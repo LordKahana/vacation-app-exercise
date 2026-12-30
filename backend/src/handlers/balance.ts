@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { today } from "../dates";
-import { getBalance, previewBalance } from "../services/balance";
+import { getBalance, getRequestCost, previewBalance } from "../services/balance";
+import { getRequestId } from "./getRequestId";
 import { readQuery } from "./readInput";
 import { requireRole } from "./requireRole";
 import type { Handler } from "./types";
@@ -28,4 +29,9 @@ export const getBalancePreview: Handler = async (request, user) => {
   requireRole(user, "requester");
   const { editedRequestId, ...dates } = readQuery(request, previewQuery);
   return previewBalance(user, dates, editedRequestId);
+};
+
+export const getCostOfRequest: Handler = async (request, user) => {
+  requireRole(user, "validator");
+  return getRequestCost(getRequestId(request));
 };

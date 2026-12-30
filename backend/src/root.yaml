@@ -161,6 +161,20 @@ paths:
         '409':
           description: No longer pending
 
+  /requests/:id/cost:
+    get:
+      x-handler: handlers/balance#getCostOfRequest
+      summary: Shows what a request costs and leaves its requester (validators only)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: The working days, and the days left in each year the request touches
+        '403':
+          description: Not a validator
+        '404':
+          description: No such request
+
   /requests/:id/approve:
     post:
       x-handler: handlers/requests#postApprove

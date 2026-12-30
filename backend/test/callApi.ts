@@ -1,12 +1,12 @@
 import { handler } from "../src/index";
 
 /** Sends a request through the real entry point, without a network. */
-export async function callApi(method: string, path: string) {
+export async function callApi(method: string, path: string, body?: object) {
   const response = await handler({
     version: "commonEvent",
     method,
     path,
-    body: null,
+    body: body ? JSON.stringify(body) : null,
     pathParameters: {},
     queryStringParameters: {},
     headers: {},

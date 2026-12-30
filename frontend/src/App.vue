@@ -19,8 +19,8 @@ function reload() {
 
 <template>
   <main v-if="failedToOpen" class="grid min-h-dvh place-content-center justify-items-center gap-2 p-6 text-center">
-    <h1 class="text-xl font-semibold">Can't reach the server</h1>
-    <p class="text-muted-foreground">Check that it's running, then try again.</p>
+    <h1>Can't reach the server</h1>
+    <p class="text-muted-foreground">It may be taking a short break of its own. Check that it's running, then try again.</p>
     <Button class="mt-4" @click="reload">Try again</Button>
   </main>
   <RouterView v-else />

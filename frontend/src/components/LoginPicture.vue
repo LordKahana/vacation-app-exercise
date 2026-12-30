@@ -25,8 +25,8 @@ const days = Array.from(
 <template>
   <div aria-hidden="true" class="items-center overflow-hidden bg-primary pl-16">
     <!-- Wider than its column, so it runs off the right edge like a planner on a wall. -->
-    <div class="w-[56rem] shrink-0 rounded-2xl bg-card p-8 shadow-2xl">
-      <p class="text-2xl font-semibold tracking-tight">{{ monthName }}</p>
+    <div class="w-[56rem] shrink-0 rounded-2xl bg-card p-8 shadow-md">
+      <p class="font-heading text-3xl tracking-tight">{{ monthName }}</p>
 
       <div class="mt-6 grid grid-cols-7 text-sm text-muted-foreground">
         <span v-for="weekday in WEEKDAYS" :key="weekday" class="px-3 pb-2">{{ weekday }}</span>

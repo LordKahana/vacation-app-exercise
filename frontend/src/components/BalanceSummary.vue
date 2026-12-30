@@ -23,36 +23,49 @@ function switchYear() {
   reload();
 }
 
-// One square per day of the allowance, or more when the user has asked for more. Each row is two working weeks.
-const squares = computed(() => {
+// One mark per day of the allowance, or more when the user has asked for more.
+const marks = computed(() => {
   const { allowance, approved, pending } = balance.value!;
   return Array.from({ length: Math.max(allowance, approved + pending) }, (_, index) => {
     if (index < approved) return "bg-approved";
     if (index < approved + pending) return "bg-pending-stripes";
-    return "bg-muted";
+    return "bg-border";
   });
 });
 </script>
 
 <template>
-  <section class="rounded-xl border bg-card p-5" aria-label="Vacation balance">
-    <div class="flex items-center justify-between">
-      <h2 class="font-semibold">Balance for {{ year }}</h2>
-      <Button variant="outline" size="sm" :disabled="isLoading" @click="switchYear">Show {{ otherYear }}</Button>
-    </div>
-
-    <LoadError v-if="errorMessage" class="mt-3" :message="errorMessage" @retry="reload" />
-    <Skeleton v-else-if="!balance" class="mt-3 h-20" />
-    <div v-else class="mt-3 flex flex-col gap-3" :class="{ 'opacity-50': isLoading }">
-      <p>
-        <strong v-if="balance.left < 0" class="text-destructive">{{ countDays(-balance.left) }} over your allowance</strong>
-        <strong v-else>{{ countDays(balance.left) }} left</strong>
-        <span class="text-muted-foreground"> out of {{ balance.allowance }}</span>
-      </p>
-      <div aria-hidden="true" class="grid w-fit grid-cols-10 gap-1">
-        <span v-for="(color, index) in squares" :key="index" class="size-5 rounded-sm" :class="color" />
+  <section aria-label="Vacation balance">
+    <LoadError v-if="errorMessage" :message="errorMessage" @retry="reload" />
+    <Skeleton v-else-if="!balance" class="h-28" />
+    <div v-else class="transition-opacity" :class="{ 'opacity-50': isLoading }">
+      <div class="flex items-baseline justify-between gap-4">
+        <p>
+          <strong
+            class="mr-2 font-heading text-3xl font-normal tracking-tight"
+            :class="{ 'text-destructive': balance.left < 0 }"
+          >
+            {{ countDays(Math.abs(balance.left)) }}
+          </strong>
+          <span class="text-muted-foreground">
+            {{ balance.left < 0 ? "over your allowance" : "left" }} of {{ balance.allowance }} in {{ year }}
+          </span>
+        </p>
+        <Button variant="link" class="h-auto p-0" :disabled="isLoading" @click="switchYear">Show {{ otherYear }}</Button>
       </div>
-      <p class="text-sm text-muted-foreground">
+
+      <!-- The marks appear one after the other, like days being ticked off. -->
+      <div aria-hidden="true" class="mt-5 flex gap-[3px] sm:gap-1">
+        <span
+          v-for="(color, index) in marks"
+          :key="index"
+          class="h-7 flex-1 animate-in rounded-[3px] duration-300 fill-mode-backwards fade-in"
+          :class="color"
+          :style="{ animationDelay: `${index * 15}ms` }"
+        />
+      </div>
+
+      <p class="mt-3 text-sm text-muted-foreground">
         {{ countDays(balance.approved) }} approved, {{ countDays(balance.pending) }} pending. Weekends don't count.
       </p>
     </div>

@@ -3,6 +3,7 @@
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import { api } from "@/api/client";
+import EmptyWeek from "@/components/EmptyWeek.vue";
 import LoadError from "@/components/LoadError.vue";
 import RequestList from "@/components/RequestList.vue";
 import { Button } from "@/components/ui/button";
@@ -13,6 +14,9 @@ import { useLoad } from "@/useLoad";
 
 const { query } = useRoute();
 
+// Without a filter the validator sees what is waiting for a decision.
+const status = query.status ?? "pending";
+
 // The backend has no "all": a filter that is left out means everything.
 const withoutAll = (filter: unknown) => (filter === "all" ? undefined : filter);
 
@@ -21,28 +25,31 @@ const total = ref(0);
 const pageSize = ref(1);
 
 const { isLoading, errorMessage, reload } = useLoad(async () => {
-  // Without a filter the validator sees what is waiting for a decision.
-  const status = withoutAll(query.status ?? "pending");
-  const userId = withoutAll(query.userId);
-  const { data } = await api.get("/requests", { params: { status, userId, page: query.page } });
+const userId = withoutAll(query.userId);
+  const { data } = await api.get("/requests", { params: { status: withoutAll(status), userId, page: query.page } });
   requests.value = data.requests;
   total.value = data.total;
   pageSize.value = data.pageSize;
 });
 
 const page = Number(query.page ?? 1);
+// Only true for the whole team: one person without pending requests says nothing about the others.
+const isCaughtUp = computed(() => status === "pending" && !withoutAll(query.userId) && total.value === 0);
 const pageCount = computed(() => Math.ceil(total.value / pageSize.value));
 </script>
 
 <template>
-  <LoadError v-if="errorMessage" :message="errorMessage" @retry="reload" />
-  <div v-else-if="isLoading" class="flex flex-col gap-2">
-    <Skeleton v-for="row in 6" :key="row" class="h-24" />
+  <LoadError v-if="errorMessage" class="mt-6" :message="errorMessage" @retry="reload" />
+  <div v-else-if="isLoading" class="mt-3 flex flex-col gap-3">
+    <Skeleton v-for="row in 6" :key="row" class="h-13" />
   </div>
-  <Empty v-else-if="requests.length === 0" class="border bg-card py-16">
+  <Empty v-else-if="requests.length === 0" class="py-20">
     <EmptyHeader>
-      <EmptyTitle>No requests found</EmptyTitle>
-      <EmptyDescription>Nothing matches these filters.</EmptyDescription>
+      <EmptyWeek />
+      <EmptyTitle>{{ isCaughtUp ? "You're all caught up" : "No requests here" }}</EmptyTitle>
+      <EmptyDescription>
+        {{ isCaughtUp ? "Nobody is waiting for an answer." : "Nothing matches these filters." }}
+      </EmptyDescription>
     </EmptyHeader>
     <EmptyContent>
       <Button variant="outline" as-child>
@@ -51,8 +58,8 @@ const pageCount = computed(() => Math.ceil(total.value / pageSize.value));
     </EmptyContent>
   </Empty>
   <template v-else>
-    <RequestList :requests="requests" />
-    <nav v-if="pageCount > 1" aria-label="Pages" class="mt-4 flex items-center justify-between gap-4">
+    <RequestList :requests="requests" class="border-t-0" />
+    <nav v-if="pageCount > 1" aria-label="Pages" class="mt-6 flex items-center justify-between gap-4">
       <Button variant="outline" :disabled="page === 1" @click="$router.push({ query: { ...query, page: page - 1 } })">
         Previous
       </Button>

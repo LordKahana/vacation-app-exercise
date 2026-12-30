@@ -21,8 +21,8 @@ const forwardedProps = useForwardProps(delegatedProps)
     data-slot="range-calendar-trigger"
     :class="cn(
       buttonVariants({ variant: 'ghost' }),
-      'size-10 p-0 font-normal data-[selected]:opacity-100',
-      '[&[data-today]:not([data-selected])]:bg-accent [&[data-today]:not([data-selected])]:text-accent-foreground',
+      'size-10 p-0 font-normal tabular-nums hover:bg-secondary data-[selected]:opacity-100',
+      'data-[today]:font-semibold [&[data-today]:not([data-selected])]:text-primary',
       // Selection Start
       'data-[selection-start]:bg-primary data-[selection-start]:text-primary-foreground data-[selection-start]:hover:bg-primary data-[selection-start]:hover:text-primary-foreground data-[selection-start]:focus:bg-primary data-[selection-start]:focus:text-primary-foreground',
       // Selection End
@@ -32,7 +32,7 @@ const forwardedProps = useForwardProps(delegatedProps)
       // Disabled
       'data-[disabled]:text-muted-foreground data-[disabled]:opacity-50',
       // Unavailable
-      'data-[unavailable]:text-destructive-foreground data-[unavailable]:line-through',
+      'data-[unavailable]:line-through',
       props.class,
     )"
     v-bind="forwardedProps"

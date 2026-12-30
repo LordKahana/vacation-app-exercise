@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { Badge } from "@/components/ui/badge";
+// The small square looks the same as that status does in the team calendar and in the balance.
 import type { RequestStatus } from "@/types";
 
 defineProps<{ status: RequestStatus }>();
 
 const colors: Record<RequestStatus, string> = {
-  pending: "bg-pending-stripes text-pending-foreground",
-  approved: "bg-approved text-approved-foreground",
-  rejected: "bg-destructive/10 text-destructive",
-  cancelled: "bg-muted text-muted-foreground",
+  pending: "bg-pending-stripes",
+  approved: "bg-approved",
+  rejected: "bg-destructive",
+  cancelled: "border border-muted-foreground/60",
 };
 </script>
 
 <template>
-  <Badge class="h-6 px-2.5 capitalize" :class="colors[status]">{{ status }}</Badge>
+  <span class="inline-flex items-center gap-2 text-sm whitespace-nowrap capitalize">
+    <span aria-hidden="true" class="size-3 rounded-[3px]" :class="colors[status]" />
+    {{ status }}
+  </span>
 </template>

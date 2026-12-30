@@ -1,13 +1,15 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 @import "shadcn-vue/tailwind.css";
-@import "@fontsource-variable/schibsted-grotesk";
+@import "@fontsource-variable/geist";
+@import "@fontsource-variable/newsreader/opsz.css";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-    --font-sans: 'Schibsted Grotesk Variable', sans-serif;
-    --font-heading: var(--font-sans);
+    --font-sans: 'Geist Variable', sans-serif;
+    --font-heading: 'Newsreader Variable', serif;
+    --shadow-md: 0 10px 30px -10px rgb(38 42 39 / 0.18);
     --color-ring: var(--ring);
     --color-input: var(--input);
     --color-border: var(--border);
@@ -41,43 +43,58 @@
 }
 
 :root {
-    --background: #f4f7fb;
-    --foreground: #17233c;
+    /* Ivory is for reading. White (card) is only for the places where the user does something. */
+    --background: #f7f6f2;
+    --foreground: #262a27;
     --card: #ffffff;
-    --card-foreground: #17233c;
+    --card-foreground: #262a27;
     --popover: #ffffff;
-    --popover-foreground: #17233c;
-    --primary: #2746b0;
+    --popover-foreground: #262a27;
+    --primary: #244b3b;
     --primary-foreground: #ffffff;
-    --secondary: #e6ecf7;
-    --secondary-foreground: #17233c;
-    --muted: #e9eef6;
-    --muted-foreground: #55627c;
-    --accent: #e6ecf7;
-    --accent-foreground: #17233c;
-    --destructive: #b3261e;
-    --border: #d7dfeb;
-    --input: #bcc8da;
-    --ring: #6d86dc;
-    --radius: 0.625rem;
+    --secondary: #e1e7dc;
+    --secondary-foreground: #244b3b;
+    --muted: #eeece5;
+    /* Darker than the palette's warm grey #85877f, which is too faint to read at small sizes. */
+    --muted-foreground: #686a62;
+    --accent: #e9eee5;
+    --accent-foreground: #262a27;
+    --destructive: #a4472e;
+    --border: #e4e1d8;
+    --input: #d3d0c5;
+    --ring: #6f8f78;
+    --radius: 0.5rem;
     /* Like a paper planner: approved days are inked in, pending days are only hatched. */
-    --approved: #17795a;
-    --approved-foreground: #ffffff;
-    --pending: #fff3cd;
-    --pending-stripe: #fbdc85;
-    --pending-foreground: #654700;
+    --approved: #a8b9a4;
+    --approved-foreground: #1b382c;
+    --pending: #f8f0df;
+    --pending-stripe: #e5cb9b;
+    --pending-foreground: #6b4a1b;
 }
 
 @utility bg-pending-stripes {
-  background: repeating-linear-gradient(135deg, var(--pending) 0 6px, var(--pending-stripe) 6px 9px);
+  background: repeating-linear-gradient(135deg, var(--pending) 0 4px, var(--pending-stripe) 4px 6px);
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
-    }
+  }
   body {
-    @apply bg-background text-foreground;
-    @apply font-sans;
+    @apply bg-background font-sans text-[0.9375rem] text-foreground antialiased;
+  }
+  /* Every page has one h1. The serif belongs to these titles and to the big balance number. */
+  h1 {
+    @apply font-heading text-3xl tracking-tight text-balance sm:text-[2.125rem] sm:leading-tight;
+  }
+  h2 {
+    @apply font-medium;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation-duration: 0s !important;
+      animation-delay: 0s !important;
+      transition-duration: 0s !important;
     }
+  }
 }

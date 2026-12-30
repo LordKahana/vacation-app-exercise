@@ -36,13 +36,13 @@ async function logIn() {
 
 <template>
   <div class="grid min-h-dvh lg:grid-cols-[minmax(26rem,2fr)_3fr]">
-    <main class="flex flex-col bg-card px-6 py-8 sm:px-12">
+    <main class="flex flex-col px-6 py-8 sm:px-12">
       <AppLogo />
 
       <form class="m-auto flex w-full max-w-sm flex-col gap-8 py-10" @submit.prevent="logIn">
         <div class="flex flex-col gap-2">
-          <h1 class="text-3xl font-semibold tracking-tight">Log in</h1>
-          <p class="text-muted-foreground">Plan your time off and see when your team is away.</p>
+          <h1>Time off starts here</h1>
+          <p class="text-muted-foreground">Log in to plan your vacations and see when your team is away.</p>
         </div>
 
         <Alert v-if="errorMessage" variant="destructive">

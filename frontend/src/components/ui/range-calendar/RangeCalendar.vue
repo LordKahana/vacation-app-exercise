@@ -4,6 +4,7 @@ import type { HTMLAttributes } from 'vue'
 import { reactiveOmit } from '@vueuse/core'
 import { cn } from 'cn'
 import { RangeCalendarRoot, useForwardPropsEmits } from 'reka-ui'
+import { formatMonth } from '@/dates'
 import { RangeCalendarCell, RangeCalendarCellTrigger, RangeCalendarGrid, RangeCalendarGridBody, RangeCalendarGridHead, RangeCalendarGridRow, RangeCalendarHeadCell, RangeCalendarHeader, RangeCalendarHeading, RangeCalendarNextButton, RangeCalendarPrevButton } from '.'
 
 const props = defineProps<RangeCalendarRootProps & { class?: HTMLAttributes['class'] }>()
@@ -19,19 +20,20 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits)
   <RangeCalendarRoot
     v-slot="{ grid, weekDays }"
     data-slot="range-calendar"
-    :class="cn('p-3', props.class)"
+    :class="cn('', props.class)"
     v-bind="forwarded"
   >
-    <RangeCalendarHeader>
-      <RangeCalendarHeading />
-
-      <div class="flex items-center gap-1">
-        <RangeCalendarPrevButton />
-        <RangeCalendarNextButton />
-      </div>
+    <RangeCalendarHeader class="h-8 pt-0">
+      <RangeCalendarHeading class="sr-only" />
+      <RangeCalendarPrevButton />
+      <!-- Each month has its name above its own days. -->
+      <span v-for="month in grid" :key="month.value.toString()" aria-hidden="true" class="flex-1 text-center font-medium">
+        {{ formatMonth(month.value.toString()) }}
+      </span>
+      <RangeCalendarNextButton />
     </RangeCalendarHeader>
 
-    <div class="flex flex-col gap-y-4 mt-4 sm:flex-row sm:gap-x-4 sm:gap-y-0">
+    <div class="mt-4 flex gap-x-8">
       <RangeCalendarGrid v-for="month in grid" :key="month.value.toString()">
         <RangeCalendarGridHead>
           <RangeCalendarGridRow>

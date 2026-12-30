@@ -56,7 +56,8 @@ async function save() {
   try {
     if (editedRequestId) await store.dispatch("requests/edit", { id: editedRequestId, ...form });
     else await store.dispatch("requests/create", form);
-    toast.success(editedRequestId ? "Changes saved" : "Request sent");
+    if (editedRequestId) toast.success("Changes saved");
+    else toast.success("Request sent", { description: "We'll let you know as soon as it's decided." });
     await router.push(previousPage);
   } catch (error) {
     saveError.value = getErrorMessage(error);
@@ -67,29 +68,29 @@ async function save() {
 </script>
 
 <template>
-  <h1 class="text-2xl font-semibold tracking-tight">{{ editedRequestId ? "Edit request" : "Request vacation" }}</h1>
+  <h1>{{ editedRequestId ? "Edit request" : "Request vacation" }}</h1>
+  <p class="mt-1.5 text-muted-foreground">Pick your first day, then your last. For a single day, pick it twice.</p>
 
-  <LoadError v-if="errorMessage" class="mt-6" :message="errorMessage" @retry="reload" />
-  <Skeleton v-else-if="isLoading" class="mt-6 h-96" />
+  <LoadError v-if="errorMessage" class="mt-10" :message="errorMessage" @retry="reload" />
+  <Skeleton v-else-if="isLoading" class="mt-10 h-96" />
 
-  <form v-else class="mt-6 grid items-start gap-6 lg:grid-cols-[auto_1fr]" @submit.prevent="save">
-    <section class="rounded-xl border bg-card p-3 sm:p-5">
-      <p class="px-3 text-sm text-muted-foreground">Pick your first day, then your last. For one day, pick it twice.</p>
-      <VacationDatePicker v-model:start-date="startDate" v-model:end-date="endDate" :taken-dates="takenDates" />
-      <p v-if="takenDates.length > 0" class="px-3 text-sm text-muted-foreground">
+  <form v-else class="mt-10 grid items-start gap-10 lg:grid-cols-[auto_1fr] lg:gap-12" @submit.prevent="save">
+    <section class="w-fit rounded-xl border bg-card p-4 sm:p-6">
+      <VacationDatePicker class="mx-auto" v-model:start-date="startDate" v-model:end-date="endDate" :taken-dates="takenDates" />
+      <p v-if="takenDates.length > 0" class="mt-4 text-sm text-muted-foreground">
         Crossed-out days are already in one of your requests.
       </p>
     </section>
 
-    <section class="flex flex-col gap-6 rounded-xl border bg-card p-5">
-      <dl class="grid grid-cols-2 gap-4" aria-live="polite">
+    <section class="flex flex-col gap-7">
+      <dl class="grid grid-cols-2 gap-4 border-b pb-6" aria-live="polite">
         <div>
           <dt class="text-sm text-muted-foreground">First day</dt>
-          <dd class="font-semibold">{{ startDate ? formatDate(startDate) : "Not picked yet" }}</dd>
+          <dd class="mt-1 font-medium">{{ startDate ? formatDate(startDate) : "Not picked yet" }}</dd>
         </div>
         <div>
           <dt class="text-sm text-muted-foreground">Last day</dt>
-          <dd class="font-semibold">{{ endDate ? formatDate(endDate) : "Not picked yet" }}</dd>
+          <dd class="mt-1 font-medium">{{ endDate ? formatDate(endDate) : "Not picked yet" }}</dd>
         </div>
       </dl>
 
@@ -111,19 +112,19 @@ async function save() {
 
       <Field>
         <FieldLabel for="reason">Reason (optional)</FieldLabel>
-        <Textarea id="reason" v-model="reason" maxlength="500" />
+        <Textarea id="reason" v-model="reason" maxlength="500" placeholder="A trip, family time, or just some rest" />
       </Field>
 
       <Alert v-if="saveError" variant="destructive">
         <AlertDescription>{{ saveError }}</AlertDescription>
       </Alert>
 
-      <div class="flex gap-3">
-        <Button type="submit" :disabled="!hasDates || isSaving">
+      <div class="flex gap-2">
+        <Button type="submit" size="lg" :disabled="!hasDates || isSaving">
           <Spinner v-if="isSaving" data-icon="inline-start" />
           {{ editedRequestId ? "Save changes" : "Send request" }}
         </Button>
-        <Button variant="ghost" as-child>
+        <Button variant="ghost" size="lg" as-child>
           <RouterLink :to="previousPage">Go back</RouterLink>
         </Button>
       </div>

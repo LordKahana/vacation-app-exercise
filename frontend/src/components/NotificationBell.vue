@@ -53,33 +53,28 @@ function openRequest(id: number) {
     <DropdownMenuTrigger as-child>
       <Button variant="ghost" size="icon" class="relative" :aria-label="`Notifications, ${unreadCount} unread`">
         <BellIcon />
-        <span
-          v-if="unreadCount > 0"
-          class="absolute -top-0.5 -right-0.5 grid h-4.5 min-w-4.5 place-content-center rounded-full bg-destructive px-1 text-xs font-semibold text-white"
-        >
-          {{ unreadCount }}
-        </span>
+        <span v-if="unreadCount > 0" class="absolute top-1.5 right-1.5 size-2.5 rounded-full border-2 border-background bg-destructive" />
       </Button>
     </DropdownMenuTrigger>
-    <DropdownMenuContent align="end" class="max-h-96 w-80">
+    <DropdownMenuContent align="end" class="max-h-112 w-88">
       <LoadError v-if="errorMessage" :message="errorMessage" @retry="reload" />
-      <p v-else-if="notifications.length === 0" class="p-4 text-center text-sm text-muted-foreground">
-        Nothing yet. News about vacation requests will show up here.
+      <p v-else-if="notifications.length === 0" class="px-6 py-10 text-center text-sm text-balance text-muted-foreground">
+        All quiet. We'll tell you here when there's news about a vacation.
       </p>
       <DropdownMenuGroup v-else>
         <DropdownMenuItem
           v-for="notification in notifications"
           :key="notification.id"
-          class="items-start gap-3 p-2.5"
+          class="items-start gap-3 p-3"
           @select="openRequest(notification.request.id)"
         >
-          <span class="mt-1.5 size-2 shrink-0 rounded-full" :class="{ 'bg-primary': !notification.readAt }" />
+          <span class="mt-1.5 size-1.5 shrink-0 rounded-full" :class="{ 'bg-destructive': !notification.readAt }" />
           <div>
-            <p :class="{ 'font-semibold': !notification.readAt }">
+            <p :class="{ 'font-medium': !notification.readAt }">
               {{ notification.message }}<span v-if="!notification.readAt" class="sr-only"> (new)</span>
             </p>
-            <p class="text-muted-foreground">{{ formatDates(notification.request) }}</p>
-            <p class="text-xs text-muted-foreground">{{ formatTime(notification.createdAt) }}</p>
+            <p class="mt-0.5 text-muted-foreground">{{ formatDates(notification.request) }}</p>
+            <p class="mt-1 text-xs text-muted-foreground">{{ formatTime(notification.createdAt) }}</p>
           </div>
         </DropdownMenuItem>
       </DropdownMenuGroup>

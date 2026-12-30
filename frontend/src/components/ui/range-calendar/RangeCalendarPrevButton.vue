@@ -19,9 +19,9 @@ const forwardedProps = useForwardProps(delegatedProps)
   <RangeCalendarPrev
     data-slot="range-calendar-prev-button"
     :class="cn(
-      buttonVariants({ variant: 'outline' }),
-      'absolute left-1',
-      'size-7 bg-transparent p-0 opacity-50 hover:opacity-100',
+      buttonVariants({ variant: 'ghost' }),
+      'absolute left-0',
+      'size-8 p-0',
       props.class,
     )"
     v-bind="forwardedProps"

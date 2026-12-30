@@ -36,8 +36,8 @@ function showDecision() {
   <LoadError v-if="errorMessage" :message="errorMessage" @retry="reload" />
   <template v-else>
     <div class="overflow-hidden rounded-xl border bg-card" :aria-busy="isLoading">
-      <div class="grid grid-cols-7 border-b text-sm text-muted-foreground">
-        <span v-for="weekday in WEEKDAYS" :key="weekday" class="px-3 py-2">{{ weekday }}</span>
+      <div class="grid grid-cols-7 border-b text-xs text-muted-foreground">
+        <span v-for="weekday in WEEKDAYS" :key="weekday" class="px-3 py-2.5">{{ weekday }}</span>
       </div>
       <div class="divide-y transition-opacity" :class="{ 'opacity-50': isLoading }">
         <CalendarWeek
@@ -51,7 +51,7 @@ function showDecision() {
       </div>
     </div>
     <p v-if="!isLoading && vacations.length === 0" class="mt-4 text-center text-muted-foreground">
-      Nobody is away on these dates.
+      The whole team is in. Nobody is away on these dates.
     </p>
   </template>
 

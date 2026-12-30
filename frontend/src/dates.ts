@@ -14,9 +14,17 @@ export function formatDate(date: string) {
   return dayFormat.format(new Date(date));
 }
 
-/** For example "Mon, Jan 4 – Fri, Jan 8, 2027", or one date for a one-day vacation. */
+const rangeFormat = new Intl.DateTimeFormat("en", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+const titleFormat = new Intl.DateTimeFormat("en", { dateStyle: "long", timeZone: "UTC" });
+
+/** For example "Jan 4 – 8, 2027", or one date for a one-day vacation. */
 export function formatDates({ startDate, endDate }: VacationDates) {
-  return dayFormat.formatRange(new Date(startDate), new Date(endDate));
+  return rangeFormat.formatRange(new Date(startDate), new Date(endDate));
+}
+
+/** The same with the whole month, for page titles: "January 4 – 8, 2027". */
+export function formatDatesTitle({ startDate, endDate }: VacationDates) {
+  return titleFormat.formatRange(new Date(startDate), new Date(endDate));
 }
 
 export function countDays(count: number) {

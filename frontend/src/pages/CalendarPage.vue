@@ -5,10 +5,11 @@ import { ChevronLeftIcon, ChevronRightIcon } from "@lucide/vue";
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { getWeeks, type CalendarView } from "@/calendar";
+import StatusBadge from "@/components/StatusBadge.vue";
 import TeamCalendar from "@/components/TeamCalendar.vue";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { formatDates, formatMonth } from "@/dates";
+import { formatDatesTitle, formatMonth } from "@/dates";
 
 const route = useRoute();
 const router = useRouter();
@@ -28,7 +29,7 @@ const weeks = computed(() => getWeeks(view.value, date.value));
 const title = computed(() => {
   if (view.value === "month") return formatMonth(date.value.toString());
   const week = weeks.value[0]!;
-  return formatDates({ startDate: week[0]!, endDate: week[6]! });
+  return formatDatesTitle({ startDate: week[0]!, endDate: week[6]! });
 });
 
 function show(newView: CalendarView, newDate: CalendarDate) {
@@ -47,30 +48,29 @@ function changeView(newView: unknown) {
 </script>
 
 <template>
-  <h1 class="text-2xl font-semibold tracking-tight">Team calendar</h1>
+  <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-4">
+    <h1 aria-live="polite">{{ title }}</h1>
 
-  <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
     <div class="flex items-center gap-1">
-      <Button variant="outline" size="icon" :aria-label="`Previous ${view}`" @click="move(-1)"><ChevronLeftIcon /></Button>
-      <Button variant="outline" @click="show(view, today(getLocalTimeZone()))">Today</Button>
-      <Button variant="outline" size="icon" :aria-label="`Next ${view}`" @click="move(1)"><ChevronRightIcon /></Button>
+      <Button variant="ghost" size="icon" :aria-label="`Previous ${view}`" @click="move(-1)"><ChevronLeftIcon /></Button>
+      <Button variant="ghost" @click="show(view, today(getLocalTimeZone()))">Today</Button>
+      <Button variant="ghost" size="icon" :aria-label="`Next ${view}`" @click="move(1)"><ChevronRightIcon /></Button>
+      <ToggleGroup
+        type="single"
+        size="sm"
+        :spacing="0.5"
+        class="ml-3 bg-muted p-1"
+        aria-label="View"
+        :model-value="view"
+        @update:model-value="changeView"
+      >
+        <ToggleGroupItem value="month">Month</ToggleGroupItem>
+        <ToggleGroupItem value="week">Week</ToggleGroupItem>
+      </ToggleGroup>
     </div>
-    <h2 class="text-lg font-semibold" aria-live="polite">{{ title }}</h2>
-    <ToggleGroup
-      type="single"
-      variant="outline"
-      size="lg"
-      class="bg-card sm:ml-auto"
-      aria-label="View"
-      :model-value="view"
-      @update:model-value="changeView"
-    >
-      <ToggleGroupItem value="month" class="rounded-l-lg!">Month</ToggleGroupItem>
-      <ToggleGroupItem value="week" class="rounded-r-lg!">Week</ToggleGroupItem>
-    </ToggleGroup>
   </div>
 
-  <div class="mt-5">
+  <div class="mt-8">
     <TeamCalendar
       :key="`${view} ${weeks[0]![0]}`"
       :weeks="weeks"
@@ -78,8 +78,8 @@ function changeView(newView: unknown) {
     />
   </div>
 
-  <ul class="mt-4 flex gap-6 text-sm text-muted-foreground" aria-label="Colors">
-    <li class="flex items-center gap-2"><span class="h-4 w-7 rounded-sm bg-approved" /> Approved</li>
-    <li class="flex items-center gap-2"><span class="h-4 w-7 rounded-sm bg-pending-stripes" /> Pending</li>
+  <ul class="mt-4 flex gap-6 text-muted-foreground" aria-label="Colors">
+    <li><StatusBadge status="approved" /></li>
+    <li><StatusBadge status="pending" /></li>
   </ul>
 </template>

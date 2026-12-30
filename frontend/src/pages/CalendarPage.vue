@@ -1,16 +1,28 @@
 <script setup lang="ts">
-import { getLocalTimeZone, startOfMonth, today } from "@internationalized/date";
+// The view and the date live in the address, so coming back from a request shows the same month or week.
+import { getLocalTimeZone, parseDate, startOfMonth, today, type CalendarDate } from "@internationalized/date";
 import { ChevronLeftIcon, ChevronRightIcon } from "@lucide/vue";
-import { computed, shallowRef } from "vue";
+import { computed } from "vue";
+import { useRoute, useRouter } from "vue-router";
 import { getWeeks, type CalendarView } from "@/calendar";
 import TeamCalendar from "@/components/TeamCalendar.vue";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { formatDates, formatMonth } from "@/dates";
 
-const view = shallowRef<CalendarView>("month");
+const route = useRoute();
+const router = useRouter();
+
+const view = computed<CalendarView>(() => (route.query.view === "week" ? "week" : "month"));
 // The calendar shows the month or the week around this date.
-const date = shallowRef(today(getLocalTimeZone()));
+const date = computed(() => {
+  try {
+    return parseDate(String(route.query.date));
+  } catch {
+    // There is no date in the address, or it isn't a real one.
+    return today(getLocalTimeZone());
+  }
+});
 
 const weeks = computed(() => getWeeks(view.value, date.value));
 const title = computed(() => {
@@ -19,17 +31,18 @@ const title = computed(() => {
   return formatDates({ startDate: week[0]!, endDate: week[6]! });
 });
 
-function move(step: 1 | -1) {
-  date.value = view.value === "month" ? startOfMonth(date.value).add({ months: step }) : date.value.add({ weeks: step });
+function show(newView: CalendarView, newDate: CalendarDate) {
+  router.push({ query: { view: newView, date: newDate.toString() } });
 }
 
-function showToday() {
-  date.value = today(getLocalTimeZone());
+function move(step: 1 | -1) {
+  const isMonth = view.value === "month";
+  show(view.value, isMonth ? startOfMonth(date.value).add({ months: step }) : date.value.add({ weeks: step }));
 }
 
 function changeView(newView: unknown) {
   // Clicking the view that is already on sends nothing. Then it stays on.
-  if (newView) view.value = newView as CalendarView;
+  if (newView) show(newView as CalendarView, date.value);
 }
 </script>
 
@@ -39,7 +52,7 @@ function changeView(newView: unknown) {
   <div class="mt-4 flex flex-wrap items-center gap-x-4 gap-y-3">
     <div class="flex items-center gap-1">
       <Button variant="outline" size="icon" :aria-label="`Previous ${view}`" @click="move(-1)"><ChevronLeftIcon /></Button>
-      <Button variant="outline" @click="showToday">Today</Button>
+      <Button variant="outline" @click="show(view, today(getLocalTimeZone()))">Today</Button>
       <Button variant="outline" size="icon" :aria-label="`Next ${view}`" @click="move(1)"><ChevronRightIcon /></Button>
     </div>
     <h2 class="text-lg font-semibold" aria-live="polite">{{ title }}</h2>

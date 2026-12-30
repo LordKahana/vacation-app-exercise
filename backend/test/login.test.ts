@@ -9,7 +9,7 @@ beforeEach(async () => {
   await database.getRepository(User).save({ name: "Emma", email: "emma@test.com", role: "requester", passwordHash });
 });
 
-const logIn = (body: object) => callApi("POST", "/auth/login", body);
+const logIn = (body: object) => callApi("POST", "/auth/login", { body });
 
 test("the right email and password return a token and the user", async () => {
   const { status, body } = await logIn({ email: "Emma@test.com", password: "correct" });

@@ -36,6 +36,19 @@ The owner must explain this code and change it live in a 45-minute interview, an
 Commands, in `backend`: `npm run dev`, `npm test`, `npm run typecheck`, `npm run build`, `npm run db:migrate`, `npm run db:seed` (deletes all data first).
 Tests use `vacation_app_test`. If Vitest "failed to find the runner", the folder was opened as `c:` instead of `C:`.
 
+## Frontend
+
+`src/pages/` (screens) -> `src/store/` (Vuex actions) -> `src/api/client.ts` (Axios) -> Vite proxy `/api` -> backend
+
+- `src/router/index.ts`: every page needs a login; `meta.role` limits a page to one role.
+- `src/session.ts` keeps the token. `endSession()` logs out by reloading, which also empties the store.
+- Import `store` directly instead of `useStore()`, so TypeScript knows the state.
+- `src/components/ui/` is generated: `npx shadcn-vue@latest add <name>`, then delete what we don't use.
+- Colors live in `src/style.css`. Approved is solid (`bg-approved`), pending is striped (`bg-pending-stripes`), everywhere.
+- Show failures with `getErrorMessage(error)`. Light theme only.
+
+Commands, in `frontend`: `npm run dev` (needs the backend running), `npm run build` (also checks types).
+
 ## Five extra features
 
 1. Vacation balance: working days used, pending and left this year. Warns, never blocks.
@@ -49,7 +62,7 @@ Tests use `vacation_app_test`. If Vitest "failed to find the runner", the folder
 - [x] Backend base, database, login, creating and viewing requests
 - [x] 1. Remaining rules: edit, cancel, validator's list (filter by status and user, pages), approve, reject
 - [x] 2. Calendar endpoint (by date range), balance, overlaps, notifications
-- [ ] 3. Frontend base, look and login
+- [x] 3. Frontend base, look and login
 - [ ] 4. My requests and the request form (date picker)
 - [ ] 5. Validator screen
 - [ ] 6. Team calendar: month and week

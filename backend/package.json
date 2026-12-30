@@ -1,0 +1,27 @@
+{
+  "name": "vacation-app-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "codegen": "cef-gen-handlers",
+    "dev": "npm run codegen && tsx watch src/index.ts --local 8888",
+    "build": "cef-build",
+    "start": "node dist/index.js --local 8888",
+    "typecheck": "npm run codegen && tsc --noEmit",
+    "test": "npm run codegen && vitest run"
+  },
+  "dependencies": {
+    "commoneventframework": "^1.0.21",
+    "pg": "^8.23.1",
+    "reflect-metadata": "^0.2.2",
+    "typeorm": "^1.1.4"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.166",
+    "@types/node": "^24.19.5",
+    "tsx": "^4.23.18",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -9,7 +9,10 @@
     "build": "cef-build",
     "start": "node dist/index.js --local 8888",
     "typecheck": "npm run codegen && tsc --noEmit",
-    "test": "npm run codegen && vitest run"
+    "test": "npm run codegen && vitest run",
+    "db:migrate": "tsx node_modules/typeorm/cli.js migration:run -d src/database.ts",
+    "db:generate": "tsx node_modules/typeorm/cli.js migration:generate -d src/database.ts",
+    "db:seed": "tsx src/seed.ts"
   },
   "dependencies": {
     "bcryptjs": "^3.0.3",

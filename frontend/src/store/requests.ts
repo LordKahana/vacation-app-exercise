@@ -41,5 +41,11 @@ export const requests: Module<RequestsState, RootState> = {
       await api.post(`/requests/${id}/cancel`);
       await dispatch("open", id);
     },
+    async approve(_context, id: number) {
+      await api.post(`/requests/${id}/approve`);
+    },
+    async reject(_context, { id, comment }: { id: number; comment: string }) {
+      await api.post(`/requests/${id}/reject`, { comment });
+    },
   },
 };

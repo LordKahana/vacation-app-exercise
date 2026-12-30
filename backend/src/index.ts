@@ -1,6 +1,7 @@
 // Entry point: every request to the API goes through `handler`.
 import { buildCommonEvent, getRouteConfig, resolveHandlerRef, Response, startDevServer } from "commoneventframework";
 import type { CommonEvent, LambdaEvent } from "commoneventframework/dist/types/commonEvent";
+import { ApiError } from "./ApiError";
 import { database } from "./database";
 import "./generated/HandlerRegistry"; // connects the names in root.yaml to our functions
 import type { Handler } from "./handlers/types";
@@ -10,6 +11,7 @@ export async function handler(event: LambdaEvent) {
     const request = buildCommonEvent(event);
     return await runRoute(request);
   } catch (error) {
+    if (error instanceof ApiError) return new Response(error.status, { error: error.message });
     console.error(error);
     return new Response(500, { error: "Something went wrong" });
   }

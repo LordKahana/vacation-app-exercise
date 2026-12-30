@@ -14,7 +14,7 @@ export function addDays(date: string, days: number) {
 
 /** Counts the days from start to end, both included, without the weekend. */
 export function countWorkingDays(startDate: string, endDate: string) {
-  const weekend = (process.env.WEEKEND_DAYS ?? "0,6").split(",").map(Number);
+  const weekend = (process.env.WEEKEND_DAYS ?? "5,6").split(",").map(Number);
   let count = 0;
   for (let date = startDate; date <= endDate; date = addDays(date, 1)) {
     if (!weekend.includes(new Date(date).getUTCDay())) count++;

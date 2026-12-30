@@ -48,6 +48,8 @@ Tests use `vacation_app_test`. If Vitest "failed to find the runner", the folder
 - Colors live in `src/style.css`. Approved is solid (`bg-approved`), pending is striped (`bg-pending-stripes`), everywhere.
 - The store holds data that several screens use. A component that is the only user of some data loads it itself (`BalanceSummary`).
 - Load data with `useLoad()`, and show `Skeleton`, `LoadError` or `Empty`. Confirm a success with `toast`.
+- To load again when something changes, change the component's `:key` (the filters in `AllRequestsPage`, the dates in the form).
+- `DecisionButtons` approves and rejects. Its parent reloads on `@decided`.
 - Write dates with `formatDate()` and `formatDates()` from `src/dates.ts`.
 - A plain `<button>` inside a form submits it. Give it `type="button"`.
 - Show failures with `getErrorMessage(error)`. Light theme only.
@@ -69,7 +71,7 @@ Commands, in `frontend`: `npm run dev` (needs the backend running), `npm run bui
 - [x] 2. Calendar endpoint (by date range), balance, overlaps, notifications
 - [x] 3. Frontend base, look and login
 - [x] 4. My requests and the request form (date picker)
-- [ ] 5. Validator screen
+- [x] 5. Validator screen
 - [ ] 6. Team calendar: month and week
 - [ ] 7. Bell, history timeline, `.ics` download
 - [ ] 8. Polish, screenshots, README
@@ -79,6 +81,8 @@ Commands, in `frontend`: `npm run dev` (needs the backend running), `npm run bui
 - **Look and feel is high priority:** consistent, responsive, with loading, empty, error and success states.
 - **Screenshots** of every screen and state, for both roles, in `/screenshots` and in a README gallery.
 - **README:** setup, run, migrations, seed, tests, the five features (what, why, how to try), technical decisions, known limitations, how AI was used.
-- **AI example for the README:** the first `index.ts` followed the framework's template and was hard to read. The owner pushed back, and it became two small functions.
+- **AI suggestions the owner corrected, for the README:**
+  - The first `index.ts` followed the framework's template and was hard to read. The owner pushed back, and it became two small functions.
+  - The vacation balance had arrows that went back through past years without end. The owner found that odd, and it became one button that switches between this year and next year.
 - **Known limitations so far:** token kept in localStorage, public holidays not counted, validators can't request vacations, a validator can approve dates edited after their screen loaded, `npm audit` warnings come from the framework's own dependencies.
 - Email the company at the start and the end, and share repository access.

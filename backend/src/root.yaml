@@ -5,6 +5,14 @@ info:
   title: Vacation Management API
   version: 1.0.0
 components:
+  schemas:
+    RequestDetails:
+      type: object
+      required: [startDate, endDate]
+      properties:
+        startDate: { type: string, format: date }
+        endDate: { type: string, format: date }
+        reason: { type: string }
   securitySchemes:
     loginToken:
       type: http
@@ -55,7 +63,30 @@ paths:
         '401':
           description: Not logged in
 
+  /users:
+    get:
+      x-handler: handlers/users#getUsers
+      summary: Lists the requesters, for the filter (validators only)
+      responses:
+        '200':
+          description: Id and name of each requester
+        '403':
+          description: Not a validator
+
   /requests:
+    get:
+      x-handler: handlers/requests#getRequests
+      summary: Lists everyone's requests, newest first, ten per page (validators only)
+      parameters:
+        - { in: query, name: status, schema: { type: string, enum: [pending, approved, rejected, cancelled] } }
+        - { in: query, name: userId, schema: { type: integer } }
+        - { in: query, name: page, schema: { type: integer, default: 1 } }
+      responses:
+        '200':
+          description: One page of requests and the total
+        '403':
+          description: Not a validator
+
     post:
       x-handler: handlers/requests#postRequest
       summary: Asks for a vacation (requesters only)
@@ -63,13 +94,7 @@ paths:
         required: true
         content:
           application/json:
-            schema:
-              type: object
-              required: [startDate, endDate]
-              properties:
-                startDate: { type: string, format: date }
-                endDate: { type: string, format: date }
-                reason: { type: string }
+            schema: { $ref: '#/components/schemas/RequestDetails' }
       responses:
         '200':
           description: The new request, which is pending
@@ -101,3 +126,76 @@ paths:
           description: Someone else's request
         '404':
           description: No such request
+
+    put:
+      x-handler: handlers/requests#putRequest
+      summary: Changes a pending request (its owner only)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RequestDetails' }
+      responses:
+        '200':
+          description: The changed request
+        '400':
+          description: The dates are missing, in the past or in the wrong order
+        '403':
+          description: Someone else's request
+        '409':
+          description: No longer pending, or overlaps another request
+
+  /requests/:id/cancel:
+    post:
+      x-handler: handlers/requests#postCancel
+      summary: Cancels a pending request (its owner only)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: The cancelled request
+        '403':
+          description: Someone else's request
+        '409':
+          description: No longer pending
+
+  /requests/:id/approve:
+    post:
+      x-handler: handlers/requests#postApprove
+      summary: Approves a pending request (validators only)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: The approved request
+        '403':
+          description: Not a validator
+        '409':
+          description: No longer pending
+
+  /requests/:id/reject:
+    post:
+      x-handler: handlers/requests#postReject
+      summary: Rejects a pending request (validators only)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [comment]
+              properties:
+                comment: { type: string }
+      responses:
+        '200':
+          description: The rejected request
+        '400':
+          description: The comment is missing
+        '403':
+          description: Not a validator
+        '409':
+          description: No longer pending

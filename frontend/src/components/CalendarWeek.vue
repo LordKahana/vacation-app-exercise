@@ -25,19 +25,19 @@ function getColumns({ startDate, endDate }: TeamVacation) {
   <div class="relative">
     <!-- The seven boxes behind the bars. The last two, Friday and Saturday, are the weekend. -->
     <div aria-hidden="true" class="absolute inset-0 grid grid-cols-7 divide-x">
-      <div v-for="(day, index) in days" :key="day" :class="{ 'bg-muted/40': index >= 5 }" />
+      <div v-for="(day, index) in days" :key="day" :class="{ 'bg-background': index >= 5 }" />
     </div>
 
     <!-- "dense" makes the browser put each bar in the first row where its days are still free. -->
-    <div class="relative grid grid-flow-row-dense auto-rows-min grid-cols-7 gap-y-1 pb-3" :class="month ? 'min-h-28' : 'min-h-72'">
-      <p v-for="(day, index) in days" :key="day" class="p-1.5 text-sm tabular-nums" :style="{ gridRow: 1, gridColumn: index + 1 }">
+    <div class="relative grid grid-flow-row-dense auto-rows-min grid-cols-7 gap-y-1 pb-3" :class="month ? 'min-h-32' : 'min-h-80'">
+      <p v-for="(day, index) in days" :key="day" class="p-1.5 pb-1 text-sm tabular-nums" :style="{ gridRow: 1, gridColumn: index + 1 }">
         <time
           :datetime="day"
           :aria-current="day === todayDate ? 'date' : undefined"
           class="grid size-7 place-content-center rounded-full"
           :class="{
-            'bg-primary font-semibold text-primary-foreground': day === todayDate,
-            'text-muted-foreground/80': month && !day.startsWith(month) && day !== todayDate,
+            'bg-primary font-medium text-primary-foreground': day === todayDate,
+            'text-muted-foreground/70': month && !day.startsWith(month) && day !== todayDate,
           }"
         >
           {{ Number(day.slice(8)) }}
@@ -48,7 +48,7 @@ function getColumns({ startDate, endDate }: TeamVacation) {
         v-for="vacation in vacations"
         :key="vacation.id"
         type="button"
-        class="mx-0.5 min-w-0 cursor-pointer rounded-md px-1.5 py-1 text-left text-xs font-medium outline-none hover:brightness-95 focus-visible:ring-3 focus-visible:ring-ring sm:mx-1 sm:px-2.5 sm:text-sm"
+        class="mx-0.5 min-w-0 cursor-pointer rounded-md px-1.5 py-1 text-left text-xs font-medium outline-none transition-[filter] hover:brightness-[0.94] focus-visible:ring-3 focus-visible:ring-ring sm:mx-1 sm:px-2.5 sm:text-sm"
         :class="[
           vacation.status === 'approved'
             ? 'bg-approved text-approved-foreground'

@@ -23,25 +23,23 @@ const canOpenRequest = computed(() => isValidator || props.vacation.user.id === 
 
 <template>
   <Dialog open @update:open="$emit('close')">
-    <DialogContent class="sm:max-w-md">
+    <DialogContent>
       <DialogHeader>
-        <DialogTitle class="text-lg">{{ vacation.user.name }}</DialogTitle>
-        <DialogDescription class="sr-only">Vacation details</DialogDescription>
-        <StatusBadge :status="vacation.status" />
+        <DialogTitle>{{ vacation.user.name }}</DialogTitle>
+        <DialogDescription class="flex items-center gap-5">
+          <StatusBadge :status="vacation.status" class="text-foreground" />
+          {{ countDays(vacation.workingDays) }} of vacation
+        </DialogDescription>
       </DialogHeader>
 
-      <dl class="grid grid-cols-2 gap-4">
+      <dl class="grid grid-cols-2 gap-4 border-y py-4">
         <div>
           <dt class="text-muted-foreground">First day</dt>
-          <dd class="font-medium">{{ formatDate(vacation.startDate) }}</dd>
+          <dd class="mt-1 font-medium">{{ formatDate(vacation.startDate) }}</dd>
         </div>
         <div>
           <dt class="text-muted-foreground">Last day</dt>
-          <dd class="font-medium">{{ formatDate(vacation.endDate) }}</dd>
-        </div>
-        <div>
-          <dt class="text-muted-foreground">Vacation days</dt>
-          <dd class="font-medium">{{ countDays(vacation.workingDays) }}, without weekends</dd>
+          <dd class="mt-1 font-medium">{{ formatDate(vacation.endDate) }}</dd>
         </div>
       </dl>
 
@@ -50,9 +48,9 @@ const canOpenRequest = computed(() => isValidator || props.vacation.user.id === 
         <RequestCost :request-id="vacation.id" :requester-name="vacation.user.name" />
       </template>
 
-      <div v-if="canOpenRequest" class="flex flex-wrap justify-between gap-3 border-t pt-4">
+      <div v-if="canOpenRequest" class="flex flex-wrap justify-between gap-2">
         <DecisionButtons v-if="canDecide" :request-id="vacation.id" @decided="$emit('decided')" />
-        <Button variant="outline" as-child>
+        <Button variant="ghost" as-child>
           <RouterLink :to="`/requests/${vacation.id}`">Open request</RouterLink>
         </Button>
       </div>

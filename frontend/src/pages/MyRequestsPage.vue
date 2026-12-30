@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { CalendarPlusIcon, ChevronRightIcon } from "@lucide/vue";
+import { CalendarPlusIcon } from "@lucide/vue";
 import { computed } from "vue";
 import BalanceSummary from "@/components/BalanceSummary.vue";
 import LoadError from "@/components/LoadError.vue";
-import StatusBadge from "@/components/StatusBadge.vue";
+import RequestList from "@/components/RequestList.vue";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import { countDays, formatDates } from "@/dates";
 import { store } from "@/store";
 import { useLoad } from "@/useLoad";
 
@@ -39,22 +38,6 @@ const { isLoading, errorMessage, reload } = useLoad(() => store.dispatch("reques
         <EmptyDescription>Your requests will show up here, with their status.</EmptyDescription>
       </EmptyHeader>
     </Empty>
-    <ul v-else class="divide-y overflow-hidden rounded-xl border bg-card">
-      <li v-for="request in requests" :key="request.id">
-        <RouterLink
-          :to="`/requests/${request.id}`"
-          class="flex items-center gap-4 px-5 py-4 outline-none hover:bg-muted/50 focus-visible:bg-muted"
-        >
-          <div class="min-w-0 flex-1">
-            <p class="font-medium">{{ formatDates(request) }}</p>
-            <p class="truncate text-sm text-muted-foreground">
-              {{ countDays(request.workingDays) }}<template v-if="request.reason">, {{ request.reason }}</template>
-            </p>
-          </div>
-          <StatusBadge :status="request.status" />
-          <ChevronRightIcon class="size-4 shrink-0 text-muted-foreground" />
-        </RouterLink>
-      </li>
-    </ul>
+    <RequestList v-else :requests="requests" />
   </div>
 </template>

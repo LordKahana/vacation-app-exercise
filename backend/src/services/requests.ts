@@ -2,7 +2,7 @@
 import { QueryFailedError, type EntityManager } from "typeorm";
 import { ApiError } from "../ApiError";
 import { database } from "../database";
-import { addDays, today, withWorkingDays } from "../dates";
+import { addDays, countWorkingDays, today, withWorkingDays } from "../dates";
 import { RequestEvent } from "../entities/RequestEvent";
 import { User } from "../entities/User";
 import { VacationRequest, type RequestStatus } from "../entities/VacationRequest";
@@ -100,6 +100,7 @@ export function checkDates({ startDate, endDate }: VacationDates) {
   if (startDate < today()) throw new ApiError(400, "A vacation can't start in the past");
   if (endDate < startDate) throw new ApiError(400, "The end date can't be before the start date");
   if (endDate > addDays(startDate, 365)) throw new ApiError(400, "A vacation can't be longer than a year");
+  if (countWorkingDays(startDate, endDate) === 0) throw new ApiError(400, "These days are already free, they are all weekend days");
 }
 
 function checkOwner(request: VacationRequest, userId: number) {

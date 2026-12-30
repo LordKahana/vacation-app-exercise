@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { ChevronLeftIcon } from "@lucide/vue";
 import { computed } from "vue";
+import { useRouter } from "vue-router";
 import CancelRequestButton from "@/components/CancelRequestButton.vue";
+import DecisionButtons from "@/components/DecisionButtons.vue";
 import LoadError from "@/components/LoadError.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
+import TeamOverlap from "@/components/TeamOverlap.vue";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { countDays, formatDate, formatDates } from "@/dates";
@@ -15,14 +18,17 @@ const props = defineProps<{ id: string }>();
 const request = computed(() => store.state.requests.opened!);
 const { isLoading, errorMessage, reload } = useLoad(() => store.dispatch("requests/open", Number(props.id)));
 
-const canChange = computed(
-  () => request.value.status === "pending" && request.value.userId === store.state.auth.user!.id,
-);
+const user = store.state.auth.user!;
+const canChange = computed(() => request.value.status === "pending" && request.value.userId === user.id);
+const canDecide = computed(() => request.value.status === "pending" && user.role === "validator");
+
+// Back to the validator's list with its filters, when the user came from there. "/" leads to the right list for each role.
+const previousPage = String(useRouter().options.history.state.back);
+const listPage = previousPage.startsWith("/requests?") ? previousPage : "/";
 </script>
 
 <template>
-  <!-- "/" leads to the right list for each role. -->
-  <RouterLink to="/" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+  <RouterLink :to="listPage" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
     <ChevronLeftIcon class="size-4" />
     Back to the list
   </RouterLink>
@@ -64,6 +70,11 @@ const canChange = computed(
         <RouterLink :to="`/requests/${request.id}/edit`">Edit</RouterLink>
       </Button>
       <CancelRequestButton :request-id="request.id" />
+    </div>
+
+    <div v-if="canDecide" class="mt-6 flex flex-col gap-5 border-t pt-5">
+      <TeamOverlap :start-date="request.startDate" :end-date="request.endDate" :requester-id="request.userId" />
+      <DecisionButtons :request-id="request.id" @decided="reload" />
     </div>
   </article>
 </template>

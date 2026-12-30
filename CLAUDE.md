@@ -50,6 +50,7 @@ Tests use `vacation_app_test`. If Vitest "failed to find the runner", the folder
 - Load data with `useLoad()`, and show `Skeleton`, `LoadError` or `Empty`. Confirm a success with `toast`.
 - To load again when something changes, change the component's `:key` (the filters in `AllRequestsPage`, the dates in the form).
 - `DecisionButtons` approves and rejects. Its parent reloads on `@decided`.
+- Team calendar: `calendar.ts` picks the days, `TeamCalendar` loads and draws the weeks, `CalendarWeek` places the bars with CSS grid.
 - Write dates with `formatDate()` and `formatDates()` from `src/dates.ts`.
 - A plain `<button>` inside a form submits it. Give it `type="button"`.
 - Show failures with `getErrorMessage(error)`. Light theme only.
@@ -72,7 +73,7 @@ Commands, in `frontend`: `npm run dev` (needs the backend running), `npm run bui
 - [x] 3. Frontend base, look and login
 - [x] 4. My requests and the request form (date picker)
 - [x] 5. Validator screen
-- [ ] 6. Team calendar: month and week
+- [x] 6. Team calendar: month and week
 - [ ] 7. Bell, history timeline, `.ics` download
 - [ ] 8. Polish, screenshots, README
 

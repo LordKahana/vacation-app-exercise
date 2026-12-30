@@ -79,3 +79,25 @@ paths:
           description: Not a requester
         '409':
           description: Overlaps another request of the same user
+
+  /requests/mine:
+    get:
+      x-handler: handlers/requests#getMyRequests
+      summary: Lists my own requests, latest vacation first (requesters only)
+      responses:
+        '200':
+          description: My requests
+
+  /requests/:id:
+    get:
+      x-handler: handlers/requests#getRequest
+      summary: Returns one request with its owner and history (the owner or a validator)
+      parameters:
+        - { in: path, name: id, required: true, schema: { type: integer } }
+      responses:
+        '200':
+          description: The request
+        '403':
+          description: Someone else's request
+        '404':
+          description: No such request

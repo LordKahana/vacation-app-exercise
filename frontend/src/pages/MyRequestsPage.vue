@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { getLocalTimeZone, today } from "@internationalized/date";
 import { CalendarPlusIcon } from "@lucide/vue";
 import { computed } from "vue";
 import BalanceSummary from "@/components/BalanceSummary.vue";
@@ -8,9 +9,18 @@ import { Button } from "@/components/ui/button";
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
 import { store } from "@/store";
+import type { VacationRequest } from "@/types";
 import { useLoad } from "@/useLoad";
 
 const requests = computed(() => store.state.requests.mine);
+const todayDate = today(getLocalTimeZone()).toString();
+const isUpcoming = ({ status, endDate }: VacationRequest) =>
+  (status === "pending" || status === "approved") && endDate >= todayDate;
+
+// The list comes with the latest vacation first. For the upcoming ones the next vacation goes on top.
+const upcoming = computed(() => requests.value.filter(isUpcoming).reverse());
+const closed = computed(() => requests.value.filter((request) => !isUpcoming(request)));
+
 const { isLoading, errorMessage, reload } = useLoad(() => store.dispatch("requests/loadMine"));
 </script>
 
@@ -38,6 +48,16 @@ const { isLoading, errorMessage, reload } = useLoad(() => store.dispatch("reques
         <EmptyDescription>Your requests will show up here, with their status.</EmptyDescription>
       </EmptyHeader>
     </Empty>
-    <RequestList v-else :requests="requests" />
+    <div v-else class="flex flex-col gap-8">
+      <section>
+        <h2 class="mb-3 font-semibold">Upcoming</h2>
+        <RequestList v-if="upcoming.length > 0" :requests="upcoming" />
+        <p v-else class="text-muted-foreground">Nothing planned. Time for a break?</p>
+      </section>
+      <section v-if="closed.length > 0">
+        <h2 class="mb-3 font-semibold">Past, rejected and cancelled</h2>
+        <RequestList :requests="closed" />
+      </section>
+    </div>
   </div>
 </template>

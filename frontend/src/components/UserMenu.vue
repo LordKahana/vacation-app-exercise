@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ChevronDownIcon, LogOutIcon } from "@lucide/vue";
 import { computed } from "vue";
+import PersonAvatar from "@/components/PersonAvatar.vue";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -20,14 +21,15 @@ const user = computed(() => store.state.auth.user!);
 <template>
   <DropdownMenu>
     <DropdownMenuTrigger as-child>
-      <Button variant="ghost">
+      <Button variant="ghost" class="-mr-2 h-10 pl-1.5!">
+        <PersonAvatar :name="user.name" class="size-7" />
         {{ user.name }}
-        <ChevronDownIcon data-icon="inline-end" />
+        <ChevronDownIcon data-icon="inline-end" class="text-muted-foreground" />
       </Button>
     </DropdownMenuTrigger>
     <DropdownMenuContent align="end" class="w-56">
       <DropdownMenuLabel>
-        <p class="text-foreground">{{ user.email }}</p>
+        <p class="text-sm text-foreground">{{ user.email }}</p>
         <p class="font-normal capitalize">{{ user.role }}</p>
       </DropdownMenuLabel>
       <DropdownMenuSeparator />

@@ -3,8 +3,12 @@ import { buildCommonEvent, getRouteConfig, resolveHandlerRef, Response, startDev
 import type { CommonEvent, LambdaEvent } from "commoneventframework/dist/types/commonEvent";
 import { ApiError } from "./ApiError";
 import { database } from "./database";
+import type { User } from "./entities/User";
 import "./generated/HandlerRegistry"; // connects the names in root.yaml to our functions
 import type { Handler } from "./handlers/types";
+import { findUserByToken } from "./services/auth";
+
+const PUBLIC_PATHS = ["/auth/login", "/health", "/doc", "/doc/spec"];
 
 export async function handler(event: LambdaEvent) {
   try {
@@ -21,12 +25,17 @@ async function runRoute(request: CommonEvent) {
   const route = getRouteConfig(request);
   if (!route?.handler) return new Response(404, { error: "Route not found" });
 
+  const user = PUBLIC_PATHS.includes(route.path) ? undefined : await findUserByToken(getToken(request));
   const routeHandler = resolveHandlerRef(route.handler) as Handler;
-  const result = await routeHandler(request);
+  const result = await routeHandler(request, user as User);
 
   // The framework's own routes, such as /doc, already return a full response.
   if ("statusCode" in result) return result as Response;
   return new Response(200, result);
+}
+
+function getToken(request: CommonEvent) {
+  return request.headers?.authorization?.replace("Bearer ", "") ?? "";
 }
 
 // Tests import this file too, and they must not start a server.

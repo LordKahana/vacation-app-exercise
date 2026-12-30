@@ -1,6 +1,7 @@
 // What only a validator can do: see everyone's requests, approve and reject.
 import { beforeEach, expect, test } from "vitest";
 import { database } from "../src/database";
+import { addDays } from "../src/dates";
 import type { User } from "../src/entities/User";
 import { createToken } from "../src/services/auth";
 import { approveRequest, createRequest, getRequestDetails } from "../src/services/requests";
@@ -85,8 +86,9 @@ test("the list shows everyone's requests, and can be filtered by status and user
 });
 
 test("the list comes in pages of ten", async () => {
-  for (let day = 10; day < 21; day++) {
-    await createRequest(liam.id, { startDate: `2090-02-${day}`, endDate: `2090-02-${day}` });
+  for (let week = 0; week < 11; week++) {
+    const wednesday = addDays("2090-02-01", week * 7);
+    await createRequest(liam.id, { startDate: wednesday, endDate: wednesday });
   }
   const first = (await get("/requests")).body;
   const second = (await get("/requests?page=2")).body;

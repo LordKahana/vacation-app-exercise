@@ -20,7 +20,7 @@ const preview = async (query: string) =>
   (await callApi("GET", `/balance/preview?${query}`, { token: createToken(emma.id) })).body;
 
 test("approved and pending days are taken off the allowance, cancelled ones aren't", async () => {
-  const approved = await createRequest(emma.id, { startDate: "2090-01-02", endDate: "2090-01-06" });
+  const approved = await createRequest(emma.id, { startDate: "2090-01-01", endDate: "2090-01-05" });
   await approveRequest(approved.id, sofia.id);
   await createRequest(emma.id, { startDate: "2090-02-06", endDate: "2090-02-07" });
   const cancelled = await createRequest(emma.id, { startDate: "2090-03-06", endDate: "2090-03-10" });
@@ -37,7 +37,7 @@ test("a vacation over New Year is split between the two years, and its weekend d
 });
 
 test("asking for more than the allowance is allowed, and shows as a negative balance", async () => {
-  await createRequest(emma.id, { startDate: "2090-01-02", endDate: "2090-02-10" });
+  await createRequest(emma.id, { startDate: "2090-01-01", endDate: "2090-02-10" });
   expect((await getBalance(2090)).left).toBe(-5);
 });
 
@@ -46,7 +46,7 @@ test("a validator has no balance", async () => {
 });
 
 test("the preview shows what new dates would leave in each year", async () => {
-  await createRequest(emma.id, { startDate: "2090-01-02", endDate: "2090-01-06" });
+  await createRequest(emma.id, { startDate: "2090-01-01", endDate: "2090-01-05" });
   expect(await preview("startDate=2090-12-28&endDate=2091-01-02")).toEqual({
     workingDays: 4,
     years: [
@@ -57,7 +57,16 @@ test("the preview shows what new dates would leave in each year", async () => {
 });
 
 test("while editing, the preview replaces the old dates", async () => {
-  const { id } = await createRequest(emma.id, { startDate: "2090-01-02", endDate: "2090-01-06" });
+  const { id } = await createRequest(emma.id, { startDate: "2090-01-01", endDate: "2090-01-05" });
   const { years } = await preview(`startDate=2090-01-02&endDate=2090-01-03&editedRequestId=${id}`);
   expect(years).toEqual([{ year: "2090", left: 23 }]);
+});
+
+test("a validator sees what a request would leave its requester, the requester doesn't", async () => {
+  await createRequest(emma.id, { startDate: "2090-01-01", endDate: "2090-01-05" });
+  const { id } = await createRequest(emma.id, { startDate: "2090-02-06", endDate: "2090-02-07" });
+  const getCost = (user: User) => callApi("GET", `/requests/${id}/cost`, { token: createToken(user.id) });
+
+  expect((await getCost(sofia)).body).toEqual({ workingDays: 2, years: [{ year: "2090", left: 18 }] });
+  expect((await getCost(emma)).status).toBe(403);
 });

@@ -26,8 +26,14 @@ test("a new request is pending and starts its history", async () => {
   expect(events).toMatchObject([{ requestId: body.id, actorId: emma.id, action: "created" }]);
 });
 
-test("a one-day vacation that starts today is allowed", async () => {
-  expect((await createRequest({ startDate: today(), endDate: today() })).status).toBe(200);
+test("a vacation that starts today is allowed", async () => {
+  expect((await createRequest({ startDate: today(), endDate: inDays(2) })).status).toBe(200);
+});
+
+test("a one-day vacation is allowed, unless it is on a weekend", async () => {
+  const [thursday, friday] = ["2090-01-05", "2090-01-06"];
+  expect((await createRequest({ startDate: thursday, endDate: thursday })).status).toBe(200);
+  expect((await createRequest({ startDate: friday, endDate: friday })).status).toBe(400);
 });
 
 test("a vacation in the past is refused", async () => {

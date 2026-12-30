@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { createRequest } from "../services/requests";
+import { createRequest, getRequestDetails, listOwnRequests } from "../services/requests";
+import { getRequestId } from "./getRequestId";
 import { readBody } from "./readBody";
 import { requireRole } from "./requireRole";
 import type { Handler } from "./types";
@@ -14,3 +15,10 @@ export const postRequest: Handler = async (request, user) => {
   requireRole(user, "requester");
   return createRequest(user.id, readBody(request, requestBody));
 };
+
+export const getMyRequests: Handler = async (_request, user) => {
+  requireRole(user, "requester");
+  return listOwnRequests(user.id);
+};
+
+export const getRequest: Handler = async (request, user) => getRequestDetails(getRequestId(request), user);

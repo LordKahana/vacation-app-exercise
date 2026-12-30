@@ -45,7 +45,7 @@ Tests use `vacation_app_test`. If Vitest "failed to find the runner", the folder
 ## Roadmap
 
 - [x] Backend base, database, login, creating and viewing requests
-- [ ] 1. Remaining rules: edit, cancel, validator's list (filter by status and user, pages), approve, reject
+- [x] 1. Remaining rules: edit, cancel, validator's list (filter by status and user, pages), approve, reject
 - [ ] 2. Calendar endpoint (by date range), balance, overlaps, notifications
 - [ ] 3. Frontend base, look and login
 - [ ] 4. My requests and the request form (date picker)

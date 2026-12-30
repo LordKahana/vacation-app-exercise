@@ -28,6 +28,7 @@ The owner must explain this code and change it live in a 45-minute interview, an
 - Dates are `YYYY-MM-DD` text. "Today" comes from `today()` in `dates.ts`.
 - PostgreSQL blocks overlaps through a constraint in `VacationRequest.ts`; the service turns its error into a 409. Only pending and approved requests block dates.
 - The overlap warning uses `GET /calendar` for the chosen dates, minus the requester. It has no route of its own.
+- `GET /balance/preview` says what new dates would cost, so the form never counts working days itself.
 - Working days come from `countWorkingDays()` in `dates.ts`; the weekend is `WEEKEND_DAYS` in `.env`.
 - Cancelled is our own fourth status. Who decided and when is stored only in `request_events`.
 - Changed an entity? Run `npm run db:generate -- src/migrations/Name` and add the new class to `database.ts`.
@@ -45,6 +46,10 @@ Tests use `vacation_app_test`. If Vitest "failed to find the runner", the folder
 - Import `store` directly instead of `useStore()`, so TypeScript knows the state.
 - `src/components/ui/` is generated: `npx shadcn-vue@latest add <name>`, then delete what we don't use.
 - Colors live in `src/style.css`. Approved is solid (`bg-approved`), pending is striped (`bg-pending-stripes`), everywhere.
+- The store holds data that several screens use. A component that is the only user of some data loads it itself (`BalanceSummary`).
+- Load data with `useLoad()`, and show `Skeleton`, `LoadError` or `Empty`. Confirm a success with `toast`.
+- Write dates with `formatDate()` and `formatDates()` from `src/dates.ts`.
+- A plain `<button>` inside a form submits it. Give it `type="button"`.
 - Show failures with `getErrorMessage(error)`. Light theme only.
 
 Commands, in `frontend`: `npm run dev` (needs the backend running), `npm run build` (also checks types).
@@ -63,7 +68,7 @@ Commands, in `frontend`: `npm run dev` (needs the backend running), `npm run bui
 - [x] 1. Remaining rules: edit, cancel, validator's list (filter by status and user, pages), approve, reject
 - [x] 2. Calendar endpoint (by date range), balance, overlaps, notifications
 - [x] 3. Frontend base, look and login
-- [ ] 4. My requests and the request form (date picker)
+- [x] 4. My requests and the request form (date picker)
 - [ ] 5. Validator screen
 - [ ] 6. Team calendar: month and week
 - [ ] 7. Bell, history timeline, `.ics` download

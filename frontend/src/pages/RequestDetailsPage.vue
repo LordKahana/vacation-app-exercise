@@ -11,7 +11,7 @@ import StatusBadge from "@/components/StatusBadge.vue";
 import TeamOverlap from "@/components/TeamOverlap.vue";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
-import { countDays, formatDates } from "@/dates";
+import { countDays, formatDate, formatDatesTitle } from "@/dates";
 import { downloadIcsFile } from "@/icsFile";
 import { store } from "@/store";
 import { useLoad } from "@/useLoad";
@@ -34,63 +34,65 @@ const previousPage = cameFromCalendar || lastPage.startsWith("/requests?") ? las
 </script>
 
 <template>
-  <RouterLink :to="previousPage" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+  <RouterLink
+    :to="previousPage"
+    class="-ml-1 inline-flex items-center gap-1 text-sm text-muted-foreground transition-colors hover:text-foreground"
+  >
     <ChevronLeftIcon class="size-4" />
     {{ cameFromCalendar ? "Back to the calendar" : "Back to the list" }}
   </RouterLink>
 
-  <LoadError v-if="errorMessage" class="mt-4" :message="errorMessage" @retry="reload" />
-  <Skeleton v-else-if="isLoading" class="mt-4 h-72" />
+  <LoadError v-if="errorMessage" class="mt-6" :message="errorMessage" @retry="reload" />
+  <Skeleton v-else-if="isLoading" class="mt-6 h-72" />
 
-  <div v-else class="mt-4 grid items-start gap-6 lg:grid-cols-[1fr_20rem]">
-    <article class="rounded-xl border bg-card p-5 sm:p-6">
-      <div class="flex flex-wrap items-center justify-between gap-3">
-        <h1 class="text-xl font-semibold tracking-tight">{{ formatDates(request) }}</h1>
+  <div v-else class="mt-6 grid items-start gap-x-16 gap-y-12 lg:grid-cols-[1fr_18rem]">
+    <article>
+      <h1>{{ formatDatesTitle(request) }}</h1>
+      <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2">
         <StatusBadge :status="request.status" />
+        <p class="text-muted-foreground">{{ countDays(request.workingDays) }} of vacation for {{ request.user.name }}</p>
       </div>
 
-      <dl class="mt-6 grid gap-5 sm:grid-cols-2">
+      <dl class="mt-8 divide-y border-y [&>div]:grid [&>div]:gap-1 [&>div]:py-3.5 [&>div]:sm:grid-cols-[9rem_1fr]">
         <div>
-          <dt class="text-sm text-muted-foreground">Requested by</dt>
-          <dd>{{ request.user.name }}</dd>
+          <dt class="text-muted-foreground">First day</dt>
+          <dd>{{ formatDate(request.startDate) }}</dd>
         </div>
         <div>
-          <dt class="text-sm text-muted-foreground">Vacation days, without weekends</dt>
-          <dd>{{ countDays(request.workingDays) }}</dd>
+          <dt class="text-muted-foreground">Last day</dt>
+          <dd>{{ formatDate(request.endDate) }}</dd>
         </div>
-        <div class="sm:col-span-2">
-          <dt class="text-sm text-muted-foreground">Reason</dt>
-          <dd class="break-words whitespace-pre-line">{{ request.reason || "None given" }}</dd>
+        <div>
+          <dt class="text-muted-foreground">Reason</dt>
+          <dd class="min-w-0 break-words whitespace-pre-line">{{ request.reason || "None given" }}</dd>
         </div>
-        <div v-if="request.rejectionComment" class="rounded-lg bg-destructive/5 p-4 sm:col-span-2">
-          <dt class="text-sm text-destructive">Why it was rejected</dt>
-          <dd class="break-words whitespace-pre-line">{{ request.rejectionComment }}</dd>
+        <div v-if="request.rejectionComment">
+          <dt class="text-destructive">Why it was rejected</dt>
+          <dd class="min-w-0 break-words whitespace-pre-line">{{ request.rejectionComment }}</dd>
         </div>
       </dl>
 
-      <div v-if="canChange" class="mt-6 flex gap-3 border-t pt-5">
+      <div v-if="canChange" class="mt-6 flex gap-2">
         <Button variant="outline" as-child>
           <RouterLink :to="`/requests/${request.id}/edit`">Edit</RouterLink>
         </Button>
         <CancelRequestButton :request-id="request.id" />
       </div>
 
-      <div v-if="isMine && request.status === 'approved'" class="mt-6 border-t pt-5">
-        <Button variant="outline" @click="downloadIcsFile(request)">
-          <CalendarPlusIcon data-icon="inline-start" />
-          Add to my calendar
-        </Button>
-      </div>
+      <Button v-if="isMine && request.status === 'approved'" class="mt-6" variant="outline" @click="downloadIcsFile(request)">
+        <CalendarPlusIcon data-icon="inline-start" />
+        Add to my calendar
+      </Button>
 
-      <div v-if="canDecide" class="mt-6 flex flex-col gap-5 border-t pt-5">
+      <section v-if="canDecide" class="mt-8 flex flex-col gap-5 rounded-xl border bg-card p-6">
         <TeamOverlap :start-date="request.startDate" :end-date="request.endDate" :requester-id="request.userId" />
         <RequestCost :request-id="request.id" :requester-name="request.user.name" />
         <DecisionButtons :request-id="request.id" @decided="reload" />
-      </div>
+      </section>
     </article>
 
-    <section class="rounded-xl border bg-card p-5 sm:p-6">
-      <h2 class="mb-5 font-semibold">History</h2>
+    <section>
+      <h2 class="mb-5">History</h2>
       <RequestTimeline :events="request.events" />
     </section>
   </div>

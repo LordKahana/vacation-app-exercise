@@ -16,6 +16,9 @@ beforeEach(async () => {
 const getBalance = async (year: number, user = emma) =>
   (await callApi("GET", `/balance?year=${year}`, { token: createToken(user.id) })).body;
 
+const preview = async (query: string) =>
+  (await callApi("GET", `/balance/preview?${query}`, { token: createToken(emma.id) })).body;
+
 test("approved and pending days are taken off the allowance, cancelled ones aren't", async () => {
   const approved = await createRequest(emma.id, { startDate: "2090-01-02", endDate: "2090-01-06" });
   await approveRequest(approved.id, sofia.id);
@@ -40,4 +43,21 @@ test("asking for more than the allowance is allowed, and shows as a negative bal
 
 test("a validator has no balance", async () => {
   expect(await getBalance(2090, sofia)).toEqual({ error: "Only a requester can do this" });
+});
+
+test("the preview shows what new dates would leave in each year", async () => {
+  await createRequest(emma.id, { startDate: "2090-01-02", endDate: "2090-01-06" });
+  expect(await preview("startDate=2090-12-28&endDate=2091-01-02")).toEqual({
+    workingDays: 4,
+    years: [
+      { year: "2090", left: 18 },
+      { year: "2091", left: 23 },
+    ],
+  });
+});
+
+test("while editing, the preview replaces the old dates", async () => {
+  const { id } = await createRequest(emma.id, { startDate: "2090-01-02", endDate: "2090-01-06" });
+  const { years } = await preview(`startDate=2090-01-02&endDate=2090-01-03&editedRequestId=${id}`);
+  expect(years).toEqual([{ year: "2090", left: 23 }]);
 });

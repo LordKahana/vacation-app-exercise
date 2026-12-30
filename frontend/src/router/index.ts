@@ -4,6 +4,8 @@ import AllRequestsPage from "@/pages/AllRequestsPage.vue";
 import CalendarPage from "@/pages/CalendarPage.vue";
 import LoginPage from "@/pages/LoginPage.vue";
 import MyRequestsPage from "@/pages/MyRequestsPage.vue";
+import RequestDetailsPage from "@/pages/RequestDetailsPage.vue";
+import RequestFormPage from "@/pages/RequestFormPage.vue";
 import { getToken } from "@/session";
 import { store } from "@/store";
 
@@ -16,6 +18,10 @@ export const router = createRouter({
       component: AppLayout,
       children: [
         { path: "requests/mine", component: MyRequestsPage, meta: { role: "requester" } },
+        // props: true hands the :id in the address to the page as a prop.
+        { path: "requests/new", component: RequestFormPage, meta: { role: "requester" } },
+        { path: "requests/:id/edit", component: RequestFormPage, props: true, meta: { role: "requester" } },
+        { path: "requests/:id", component: RequestDetailsPage, props: true },
         { path: "requests", component: AllRequestsPage, meta: { role: "validator" } },
         { path: "calendar", component: CalendarPage },
       ],

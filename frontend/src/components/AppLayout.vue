@@ -6,15 +6,15 @@ import { store } from "@/store";
 
 const links = computed(() => [
   store.state.auth.user?.role === "validator"
-    ? { to: "/requests", label: "Requests" }
-    : { to: "/requests/mine", label: "My vacations" },
-  { to: "/calendar", label: "Team calendar" },
+    ? { to: "/requests", label: "Requests", section: "/requests" }
+    : { to: "/requests/mine", label: "My vacations", section: "/requests" },
+  { to: "/calendar", label: "Team calendar", section: "/calendar" },
 ]);
 </script>
 
 <template>
   <header class="border-b bg-card">
-    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-10 px-4 sm:px-6">
+    <div class="mx-auto flex max-w-6xl flex-wrap items-center gap-x-4 px-4 sm:gap-x-10 sm:px-6">
       <AppLogo class="py-4" />
       <!-- On phones the links move to a row of their own, below the logo. -->
       <nav class="order-last flex w-full gap-6 sm:order-none sm:w-auto">
@@ -22,8 +22,8 @@ const links = computed(() => [
           v-for="link in links"
           :key="link.to"
           :to="link.to"
-          class="border-b-3 border-transparent py-3 text-sm font-medium text-muted-foreground hover:text-foreground sm:py-5"
-          active-class="border-primary! text-foreground!"
+          class="border-b-3 py-3 text-sm font-medium hover:text-foreground sm:py-5"
+          :class="$route.path.startsWith(link.section) ? 'border-primary' : 'border-transparent text-muted-foreground'"
         >
           {{ link.label }}
         </RouterLink>
@@ -33,6 +33,7 @@ const links = computed(() => [
   </header>
 
   <main class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-    <RouterView />
+    <!-- The key gives each address a fresh page, also when going from one request to another. -->
+    <RouterView :key="$route.path" />
   </main>
 </template>

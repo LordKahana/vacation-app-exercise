@@ -1,7 +1,9 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useRouter } from "vue-router";
+import "vue-sonner/style.css";
 import { Button } from "@/components/ui/button";
+import { Toaster } from "@/components/ui/sonner";
 
 const failedToOpen = ref(false);
 
@@ -22,4 +24,5 @@ function reload() {
     <Button class="mt-4" @click="reload">Try again</Button>
   </main>
   <RouterView v-else />
+  <Toaster position="bottom-right" />
 </template>

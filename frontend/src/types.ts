@@ -50,4 +50,5 @@ export type TeamVacation = VacationDates & {
 
 export type Balance = { year: string; allowance: number; approved: number; pending: number; left: number };
 
-export type BalancePreview = { workingDays: number; years: { year: string; left: number }[] };
+/** What dates cost their requester, and what they leave in each year they touch. */
+export type VacationCost = { workingDays: number; years: { year: string; left: number }[] };

@@ -6,6 +6,7 @@ import { addDays, today } from "./dates";
 import { RequestEvent } from "./entities/RequestEvent";
 import { User } from "./entities/User";
 import { VacationRequest, type RequestStatus } from "./entities/VacationRequest";
+import { notifyRequester, notifyValidators } from "./services/notifications";
 
 const PASSWORD = "demo1234";
 
@@ -58,9 +59,10 @@ async function saveRequest({ user, startsIn, days, ...details }: DemoRequest, va
 
   const events = database.getRepository(RequestEvent);
   await events.save({ requestId: request.id, actorId: user.id, action: "created" });
-  if (request.status === "pending") return;
+  if (request.status === "pending") return notifyValidators(database.manager, request);
   const actorId = request.status === "cancelled" ? user.id : validator.id;
   await events.save({ requestId: request.id, actorId, action: request.status });
+  if (request.status !== "cancelled") await notifyRequester(database.manager, request);
 }
 
 seed().catch((error) => {

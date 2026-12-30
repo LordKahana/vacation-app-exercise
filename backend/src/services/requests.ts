@@ -20,6 +20,26 @@ export async function createRequest(userId: number, details: RequestDetails) {
   });
 }
 
+export function listOwnRequests(userId: number) {
+  return database.getRepository(VacationRequest).find({ where: { userId }, order: { startDate: "DESC" } });
+}
+
+/** Returns a request with its owner and its history. */
+export async function getRequestDetails(id: number, viewer: User) {
+  const request = await database.getRepository(VacationRequest).findOne({ where: { id }, relations: { user: true } });
+  if (!request) throw new ApiError(404, "Request not found");
+
+  const canView = request.userId === viewer.id || viewer.role === "validator";
+  if (!canView) throw new ApiError(403, "You can only view your own requests");
+
+  const events = await database.getRepository(RequestEvent).find({
+    where: { requestId: id },
+    relations: { actor: true },
+    order: { id: "ASC" },
+  });
+  return { ...request, events };
+}
+
 function checkDates({ startDate, endDate }: RequestDetails) {
   // Dates written as YYYY-MM-DD sort correctly as plain text.
   if (startDate < today()) throw new ApiError(400, "A vacation can't start in the past");

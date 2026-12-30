@@ -8,12 +8,12 @@ import RequestList from "@/components/RequestList.vue";
 import { Button } from "@/components/ui/button";
 import { Empty, EmptyContent, EmptyDescription, EmptyHeader, EmptyTitle } from "@/components/ui/empty";
 import { Skeleton } from "@/components/ui/skeleton";
-import type { RequestDetails } from "@/types";
+import type { User, VacationRequest } from "@/types";
 import { useLoad } from "@/useLoad";
 
 const { query } = useRoute();
 
-const requests = ref<RequestDetails[]>([]);
+const requests = ref<(VacationRequest & { user: User })[]>([]);
 const total = ref(0);
 const pageSize = ref(1);
 

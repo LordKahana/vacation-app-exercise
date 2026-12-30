@@ -44,6 +44,11 @@ test("an end date before the start date is refused", async () => {
   });
 });
 
+test("a vacation longer than a year is refused", async () => {
+  expect((await createRequest({ startDate: inDays(1), endDate: inDays(366) })).status).toBe(200);
+  expect((await createRequest({ startDate: inDays(400), endDate: inDays(766) })).status).toBe(400);
+});
+
 test("missing and impossible dates are refused", async () => {
   expect((await createRequest({ startDate: inDays(1) })).status).toBe(400);
   expect((await createRequest({ startDate: "2099-02-30", endDate: "2099-03-02" })).status).toBe(400);

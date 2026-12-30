@@ -38,7 +38,7 @@ function isTaken(day: DateValue) {
     :min-value="today(getLocalTimeZone())"
     :is-date-unavailable="isTaken"
     :number-of-months="hasRoomForTwoMonths ? 2 : 1"
-    :week-starts-on="1"
+    :week-starts-on="0"
     locale="en"
     class="w-fit"
   />

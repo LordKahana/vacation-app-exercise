@@ -23,7 +23,7 @@ function getColumns({ startDate, endDate }: TeamVacation) {
 
 <template>
   <div class="relative">
-    <!-- The seven boxes behind the bars. -->
+    <!-- The seven boxes behind the bars. The last two, Friday and Saturday, are the weekend. -->
     <div aria-hidden="true" class="absolute inset-0 grid grid-cols-7 divide-x">
       <div v-for="(day, index) in days" :key="day" :class="{ 'bg-muted/40': index >= 5 }" />
     </div>

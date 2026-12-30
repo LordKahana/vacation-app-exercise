@@ -8,7 +8,7 @@ import VacationDialog from "@/components/VacationDialog.vue";
 import type { TeamVacation } from "@/types";
 import { useLoad } from "@/useLoad";
 
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const props = defineProps<{ weeks: string[][]; month?: string }>();
 

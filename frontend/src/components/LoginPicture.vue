@@ -1,7 +1,7 @@
 <script setup lang="ts">
 // A picture of a wall planner showing the current month. The names are made up.
 const WEEKS = 5;
-const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 const vacations = [
   { name: "Emma", week: 1, weekday: 3, days: 3, status: "approved" },
@@ -15,7 +15,7 @@ const today = new Date();
 const monthName = today.toLocaleDateString("en", { month: "long", year: "numeric" });
 
 const firstOfMonth = new Date(today.getFullYear(), today.getMonth(), 1);
-const daysBeforeFirst = (firstOfMonth.getDay() + 6) % 7; // getDay() starts on Sunday, the planner on Monday
+const daysBeforeFirst = firstOfMonth.getDay(); // 0 for Sunday, the first column
 const days = Array.from(
   { length: WEEKS * 7 },
   (_, index) => new Date(today.getFullYear(), today.getMonth(), 1 - daysBeforeFirst + index),

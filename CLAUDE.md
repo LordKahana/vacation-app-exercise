@@ -47,14 +47,17 @@ Tests use `vacation_app_test`. If Vitest "failed to find the runner", the folder
 - `src/session.ts` keeps the token. `logOut()` leads to a clean login page; `endSession()`, for an expired login, brings the user back to the same page. Both reload, which empties the store.
 - Import `store` directly instead of `useStore()`, so TypeScript knows the state.
 - `src/components/ui/` is generated: `npx shadcn-vue@latest add <name>`, then delete what we don't use.
-- Colors live in `src/style.css`. Approved is solid (`bg-approved`), pending is striped (`bg-pending-stripes`), everywhere.
+- Colors live in `src/style.css`. Approved is solid sage (`bg-approved`), pending is hatched sand (`bg-pending-stripes`), everywhere. `StatusBadge` shows the same squares, also as the calendar's legend.
+- The page is ivory. White (`bg-card`) is only for places where the user does something: calendar, date picker, decision, fields, dialogs. Sections are split by space and thin lines, not by cards.
+- Geist is the text font. The serif Newsreader (`font-heading`) is only for the `h1`, dialog and empty titles, and the balance number. `h1` and `h2` get their style in `style.css`.
+- Solid terracotta buttons (`variant="destructive"`) only confirm inside a dialog. The button that opens the dialog is quiet.
 - The store holds data that several screens use. A component that is the only user of some data loads it itself (`BalanceSummary`).
 - Load data with `useLoad()`, and show `Skeleton`, `LoadError` or `Empty`. Confirm a success with `toast`.
 - To load again when something changes, change the component's `:key` (the filters in `AllRequestsPage`, the dates in the form).
 - `DecisionButtons` approves and rejects. Its parent reloads on `@decided`.
 - Filters, the page, and the calendar's view and date live in the address. The validator's list shows pending requests unless `status` says otherwise.
 - Team calendar: `calendar.ts` picks the days, `TeamCalendar` loads and draws the weeks, `CalendarWeek` places the bars with CSS grid.
-- Write dates with `formatDate()` and `formatDates()` from `src/dates.ts`, and exact moments such as `createdAt` with `formatTime()`.
+- Write dates with `formatDate()` (with the weekday), `formatDates()` (short range) and `formatDatesTitle()` (long, for titles) from `src/dates.ts`, and exact moments such as `createdAt` with `formatTime()`.
 - `NotificationBell` asks for news every minute, and marks everything as read when it opens.
 - A plain `<button>` inside a form submits it. Give it `type="button"`.
 - Show failures with `getErrorMessage(error)`. Light theme only.
@@ -79,15 +82,10 @@ Commands, in `frontend`: `npm run dev` (needs the backend running), `npm run bui
 - [x] 5. Validator screen
 - [x] 6. Team calendar: month and week
 - [x] 7. Bell, history timeline, `.ics` download
-- [ ] 8. Polish, screenshots, README
+- [x] 8. Polish, screenshots, README
 
-## Easy to forget at the end
+## Before handing in
 
-- **Look and feel is high priority:** consistent, responsive, with loading, empty, error and success states.
-- **Screenshots** of every screen and state, for both roles, in `/screenshots` and in a README gallery.
-- **README:** setup, run, migrations, seed, tests, the five features (what, why, how to try), technical decisions, known limitations, how AI was used.
-- **AI suggestions the owner corrected, for the README:**
-  - The first `index.ts` followed the framework's template and was hard to read. The owner pushed back, and it became two small functions.
-  - The vacation balance had arrows that went back through past years without end. The owner found that odd, and it became one button that switches between this year and next year.
-- **Known limitations so far:** token kept in localStorage, public holidays not counted, validators can't request vacations, a validator can approve dates edited after their screen loaded, or a request whose dates have passed, approving has no undo, `npm audit` warnings come from the framework's own dependencies.
+- `README.md` holds the setup, features, decisions, known limitations, AI usage and screenshot gallery. Update it when one of those changes.
+- Screens changed? Take the affected pictures in `/screenshots` again.
 - Email the company at the start and the end, and share repository access.

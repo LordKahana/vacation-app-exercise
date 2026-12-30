@@ -1,6 +1,7 @@
 // Entry point: every request to the API goes through `handler`.
-import { buildCommonEvent, getRouteConfig, loadEnv, resolveHandlerRef, Response, startDevServer } from "commoneventframework";
+import { buildCommonEvent, getRouteConfig, resolveHandlerRef, Response, startDevServer } from "commoneventframework";
 import type { CommonEvent, LambdaEvent } from "commoneventframework/dist/types/commonEvent";
+import { database } from "./database";
 import "./generated/HandlerRegistry"; // connects the names in root.yaml to our functions
 import type { Handler } from "./handlers/types";
 
@@ -28,5 +29,5 @@ async function runRoute(request: CommonEvent) {
 
 // Tests import this file too, and they must not start a server.
 if (process.argv.includes("--local")) {
-  loadEnv().then(() => startDevServer(handler));
+  database.initialize().then(() => startDevServer(handler));
 }

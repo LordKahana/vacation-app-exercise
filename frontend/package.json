@@ -9,7 +9,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
+    "@fontsource-variable/geist": "^6.0.2",
+    "@fontsource-variable/newsreader": "^6.0.3",
     "@internationalized/date": "^3.12.4",
     "@lucide/vue": "^1.97.0",
     "@vueuse/core": "^15.1.0",

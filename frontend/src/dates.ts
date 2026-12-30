@@ -27,3 +27,8 @@ export function countDays(count: number) {
 export function formatMonth(date: string) {
   return new Date(date).toLocaleDateString("en", { month: "long", year: "numeric", timeZone: "UTC" });
 }
+
+/** A moment in the user's own time zone, for example "Jan 4, 2027, 2:30 PM". */
+export function formatTime(moment: string) {
+  return new Date(moment).toLocaleString("en", { dateStyle: "medium", timeStyle: "short" });
+}

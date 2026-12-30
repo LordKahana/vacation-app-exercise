@@ -1,19 +1,13 @@
 // The rules PostgreSQL itself enforces, as a safety net behind the services.
 import { beforeEach, expect, test } from "vitest";
 import { database } from "../src/database";
-import { User } from "../src/entities/User";
 import { VacationRequest, type RequestStatus } from "../src/entities/VacationRequest";
+import { saveUser } from "./saveUser";
 
 let userId: number;
 
 beforeEach(async () => {
-  const user = await database.getRepository(User).save({
-    name: "Emma",
-    email: "emma@test.com",
-    passwordHash: "not used here",
-    role: "requester",
-  });
-  userId = user.id;
+  userId = (await saveUser("Emma")).id;
 });
 
 const saveRequest = (startDate: string, endDate: string, status: RequestStatus = "pending") =>

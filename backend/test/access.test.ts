@@ -5,13 +5,12 @@ import { database } from "../src/database";
 import { User } from "../src/entities/User";
 import { createToken } from "../src/services/auth";
 import { callApi } from "./callApi";
+import { saveUser } from "./saveUser";
 
 let emma: User;
 
 beforeEach(async () => {
-  emma = await database
-    .getRepository(User)
-    .save({ name: "Emma", email: "emma@test.com", role: "requester", passwordHash: "not used here" });
+  emma = await saveUser("Emma");
 });
 
 const getMe = (token?: string) => callApi("GET", "/auth/me", { token });

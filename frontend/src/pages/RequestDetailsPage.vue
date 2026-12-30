@@ -5,6 +5,7 @@ import { useRouter } from "vue-router";
 import CancelRequestButton from "@/components/CancelRequestButton.vue";
 import DecisionButtons from "@/components/DecisionButtons.vue";
 import LoadError from "@/components/LoadError.vue";
+import RequestCost from "@/components/RequestCost.vue";
 import RequestTimeline from "@/components/RequestTimeline.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
 import TeamOverlap from "@/components/TeamOverlap.vue";
@@ -25,15 +26,17 @@ const isMine = computed(() => request.value.userId === user.id);
 const canChange = computed(() => request.value.status === "pending" && isMine.value);
 const canDecide = computed(() => request.value.status === "pending" && user.role === "validator");
 
-// Back to the validator's list with its filters, when the user came from there. "/" leads to the right list for each role.
-const previousPage = String(useRouter().options.history.state.back);
-const listPage = previousPage.startsWith("/requests?") ? previousPage : "/";
+// Back to the calendar's month or the list's filters, when the user came from there.
+// Otherwise to "/", which leads to the right list for each role.
+const lastPage = String(useRouter().options.history.state.back);
+const cameFromCalendar = lastPage.startsWith("/calendar");
+const previousPage = cameFromCalendar || lastPage.startsWith("/requests?") ? lastPage : "/";
 </script>
 
 <template>
-  <RouterLink :to="listPage" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+  <RouterLink :to="previousPage" class="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
     <ChevronLeftIcon class="size-4" />
-    Back to the list
+    {{ cameFromCalendar ? "Back to the calendar" : "Back to the list" }}
   </RouterLink>
 
   <LoadError v-if="errorMessage" class="mt-4" :message="errorMessage" @retry="reload" />
@@ -81,6 +84,7 @@ const listPage = previousPage.startsWith("/requests?") ? previousPage : "/";
 
       <div v-if="canDecide" class="mt-6 flex flex-col gap-5 border-t pt-5">
         <TeamOverlap :start-date="request.startDate" :end-date="request.endDate" :requester-id="request.userId" />
+        <RequestCost :request-id="request.id" :requester-name="request.user.name" />
         <DecisionButtons :request-id="request.id" @decided="reload" />
       </div>
     </article>

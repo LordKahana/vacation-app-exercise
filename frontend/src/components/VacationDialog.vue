@@ -2,6 +2,7 @@
 // The details of a vacation that was clicked in the team calendar.
 import { computed } from "vue";
 import DecisionButtons from "@/components/DecisionButtons.vue";
+import RequestCost from "@/components/RequestCost.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
 import TeamOverlap from "@/components/TeamOverlap.vue";
 import { Button } from "@/components/ui/button";
@@ -44,12 +45,10 @@ const canOpenRequest = computed(() => isValidator || props.vacation.user.id === 
         </div>
       </dl>
 
-      <TeamOverlap
-        v-if="canDecide"
-        :start-date="vacation.startDate"
-        :end-date="vacation.endDate"
-        :requester-id="vacation.user.id"
-      />
+      <template v-if="canDecide">
+        <TeamOverlap :start-date="vacation.startDate" :end-date="vacation.endDate" :requester-id="vacation.user.id" />
+        <RequestCost :request-id="vacation.id" :requester-name="vacation.user.name" />
+      </template>
 
       <div v-if="canOpenRequest" class="flex flex-wrap justify-between gap-3 border-t pt-4">
         <DecisionButtons v-if="canDecide" :request-id="vacation.id" @decided="$emit('decided')" />

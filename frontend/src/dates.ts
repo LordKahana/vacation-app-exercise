@@ -1,0 +1,24 @@
+// How dates and numbers of days are written, everywhere in the app.
+import type { VacationDates } from "@/types";
+
+// Plain dates are read as UTC, so they are shown as UTC too. Otherwise some time zones would show the day before.
+const dayFormat = new Intl.DateTimeFormat("en", {
+  weekday: "short",
+  month: "short",
+  day: "numeric",
+  year: "numeric",
+  timeZone: "UTC",
+});
+
+export function formatDate(date: string) {
+  return dayFormat.format(new Date(date));
+}
+
+/** For example "Mon, Jan 4 – Fri, Jan 8, 2027", or one date for a one-day vacation. */
+export function formatDates({ startDate, endDate }: VacationDates) {
+  return dayFormat.formatRange(new Date(startDate), new Date(endDate));
+}
+
+export function countDays(count: number) {
+  return count === 1 ? "1 day" : `${count} days`;
+}

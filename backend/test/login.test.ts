@@ -11,15 +11,11 @@ beforeEach(async () => {
 
 const logIn = (body: object) => callApi("POST", "/auth/login", { body });
 
-test("the right email and password return a token and the user", async () => {
+test("the right email and password return a token and the user, without the password hash", async () => {
   const { status, body } = await logIn({ email: "Emma@test.com", password: "correct" });
   expect(status).toBe(200);
   expect(body.token).toBeTypeOf("string");
   expect(body.user).toMatchObject({ name: "Emma", role: "requester" });
-});
-
-test("the password hash is never sent out", async () => {
-  const { body } = await logIn({ email: "emma@test.com", password: "correct" });
   expect(body.user).not.toHaveProperty("passwordHash");
 });
 

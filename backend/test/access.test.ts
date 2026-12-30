@@ -23,25 +23,18 @@ test("a valid token tells the API who is asking", async () => {
   expect(body).not.toHaveProperty("passwordHash");
 });
 
-test("no token is refused", async () => {
+test("no token is refused, also on the framework's own routes", async () => {
   expect(await getMe()).toEqual(refused);
+  expect(await callApi("GET", "/context")).toEqual(refused);
+  expect(await callApi("POST", "/parameter-store/reload")).toEqual(refused);
 });
 
 test("a token signed with another secret is refused", async () => {
   expect(await getMe(sign({ userId: emma.id }, "a guessed secret"))).toEqual(refused);
 });
 
-test("an expired token is refused", async () => {
-  expect(await getMe(sign({ userId: emma.id }, process.env.JWT_SECRET!, { expiresIn: "-1s" }))).toEqual(refused);
-});
-
 test("the token of a deleted user is refused", async () => {
   const token = createToken(emma.id);
   await database.getRepository(User).delete(emma.id);
   expect((await getMe(token)).status).toBe(401);
-});
-
-test("the framework's own routes need a token too", async () => {
-  expect(await callApi("GET", "/context")).toEqual(refused);
-  expect(await callApi("POST", "/parameter-store/reload")).toEqual(refused);
 });

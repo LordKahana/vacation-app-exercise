@@ -54,3 +54,28 @@ paths:
           description: The user
         '401':
           description: Not logged in
+
+  /requests:
+    post:
+      x-handler: handlers/requests#postRequest
+      summary: Asks for a vacation (requesters only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [startDate, endDate]
+              properties:
+                startDate: { type: string, format: date }
+                endDate: { type: string, format: date }
+                reason: { type: string }
+      responses:
+        '200':
+          description: The new request, which is pending
+        '400':
+          description: The dates are missing, in the past or in the wrong order
+        '403':
+          description: Not a requester
+        '409':
+          description: Overlaps another request of the same user

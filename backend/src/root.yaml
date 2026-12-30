@@ -4,10 +4,19 @@ openapi: 3.0.3
 info:
   title: Vacation Management API
   version: 1.0.0
+components:
+  securitySchemes:
+    loginToken:
+      type: http
+      scheme: bearer
+# Every route needs a token, except those that say "security: []". The check itself is in index.ts.
+security:
+  - loginToken: []
 paths:
   /health:
     get:
       x-handler: handlers/health#getHealth
+      security: []
       summary: Tells whether the API is running
       responses:
         '200':
@@ -16,6 +25,7 @@ paths:
   /auth/login:
     post:
       x-handler: handlers/auth#postLogin
+      security: []
       summary: Checks an email and password, and returns a login token
       requestBody:
         required: true
@@ -34,3 +44,13 @@ paths:
           description: The email or password is missing
         '401':
           description: Wrong email or password
+
+  /auth/me:
+    get:
+      x-handler: handlers/auth#getMe
+      summary: Returns the logged-in user
+      responses:
+        '200':
+          description: The user
+        '401':
+          description: Not logged in

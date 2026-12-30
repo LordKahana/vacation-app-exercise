@@ -1,0 +1,83 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn-vue/tailwind.css";
+@import "@fontsource-variable/schibsted-grotesk";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+    --font-sans: 'Schibsted Grotesk Variable', sans-serif;
+    --font-heading: var(--font-sans);
+    --color-ring: var(--ring);
+    --color-input: var(--input);
+    --color-border: var(--border);
+    --color-destructive: var(--destructive);
+    --color-accent-foreground: var(--accent-foreground);
+    --color-accent: var(--accent);
+    --color-muted-foreground: var(--muted-foreground);
+    --color-muted: var(--muted);
+    --color-secondary-foreground: var(--secondary-foreground);
+    --color-secondary: var(--secondary);
+    --color-primary-foreground: var(--primary-foreground);
+    --color-primary: var(--primary);
+    --color-popover-foreground: var(--popover-foreground);
+    --color-popover: var(--popover);
+    --color-card-foreground: var(--card-foreground);
+    --color-card: var(--card);
+    --color-foreground: var(--foreground);
+    --color-background: var(--background);
+    --color-approved: var(--approved);
+    --color-approved-foreground: var(--approved-foreground);
+    --color-pending: var(--pending);
+    --color-pending-stripe: var(--pending-stripe);
+    --color-pending-foreground: var(--pending-foreground);
+    --radius-sm: calc(var(--radius) * 0.6);
+    --radius-md: calc(var(--radius) * 0.8);
+    --radius-lg: var(--radius);
+    --radius-xl: calc(var(--radius) * 1.4);
+    --radius-2xl: calc(var(--radius) * 1.8);
+    --radius-3xl: calc(var(--radius) * 2.2);
+    --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+:root {
+    --background: #f4f7fb;
+    --foreground: #17233c;
+    --card: #ffffff;
+    --card-foreground: #17233c;
+    --popover: #ffffff;
+    --popover-foreground: #17233c;
+    --primary: #2746b0;
+    --primary-foreground: #ffffff;
+    --secondary: #e6ecf7;
+    --secondary-foreground: #17233c;
+    --muted: #e9eef6;
+    --muted-foreground: #55627c;
+    --accent: #e6ecf7;
+    --accent-foreground: #17233c;
+    --destructive: #b3261e;
+    --border: #d7dfeb;
+    --input: #bcc8da;
+    --ring: #6d86dc;
+    --radius: 0.625rem;
+    /* Like a paper planner: approved days are inked in, pending days are only hatched. */
+    --approved: #17795a;
+    --approved-foreground: #ffffff;
+    --pending: #fff3cd;
+    --pending-stripe: #fbdc85;
+    --pending-foreground: #654700;
+}
+
+@utility bg-pending-stripes {
+  background: repeating-linear-gradient(135deg, var(--pending) 0 6px, var(--pending-stripe) 6px 9px);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+    }
+  body {
+    @apply bg-background text-foreground;
+    @apply font-sans;
+    }
+}

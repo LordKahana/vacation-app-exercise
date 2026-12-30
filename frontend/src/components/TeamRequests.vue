@@ -1,5 +1,5 @@
 <script setup lang="ts">
-// One page of everyone's requests, for the filters in the address, such as ?status=pending&page=2.
+// One page of the team's requests, for the filters in the address, such as ?status=approved&page=2.
 import { computed, ref } from "vue";
 import { useRoute } from "vue-router";
 import { api } from "@/api/client";
@@ -13,12 +13,18 @@ import { useLoad } from "@/useLoad";
 
 const { query } = useRoute();
 
+// The backend has no "all": a filter that is left out means everything.
+const withoutAll = (filter: unknown) => (filter === "all" ? undefined : filter);
+
 const requests = ref<(VacationRequest & { user: User })[]>([]);
 const total = ref(0);
 const pageSize = ref(1);
 
 const { isLoading, errorMessage, reload } = useLoad(async () => {
-  const { data } = await api.get("/requests", { params: query });
+  // Without a filter the validator sees what is waiting for a decision.
+  const status = withoutAll(query.status ?? "pending");
+  const userId = withoutAll(query.userId);
+  const { data } = await api.get("/requests", { params: { status, userId, page: query.page } });
   requests.value = data.requests;
   total.value = data.total;
   pageSize.value = data.pageSize;
@@ -40,7 +46,7 @@ const pageCount = computed(() => Math.ceil(total.value / pageSize.value));
     </EmptyHeader>
     <EmptyContent>
       <Button variant="outline" as-child>
-        <RouterLink to="/requests">Show all requests</RouterLink>
+        <RouterLink to="/requests?status=all">Show all requests</RouterLink>
       </Button>
     </EmptyContent>
   </Empty>

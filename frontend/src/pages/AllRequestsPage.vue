@@ -18,9 +18,8 @@ const { errorMessage, reload } = useLoad(async () => {
 });
 
 function setFilter(name: "status" | "userId", value: unknown) {
-  const filters = { ...route.query, [name]: value === "all" ? undefined : String(value) };
   // Page 2 of the old results means nothing in the new ones.
-  router.push({ query: { ...filters, page: undefined } });
+  router.push({ query: { ...route.query, [name]: String(value), page: undefined } });
 }
 </script>
 
@@ -29,7 +28,7 @@ function setFilter(name: "status" | "userId", value: unknown) {
     <h1 class="text-2xl font-semibold tracking-tight">Requests</h1>
 
     <div class="flex flex-wrap gap-3">
-      <Select :model-value="route.query.status ?? 'all'" @update:model-value="setFilter('status', $event)">
+      <Select :model-value="route.query.status ?? 'pending'" @update:model-value="setFilter('status', $event)">
         <SelectTrigger aria-label="Status" class="w-36"><SelectValue /></SelectTrigger>
         <SelectContent position="popper">
           <SelectGroup>

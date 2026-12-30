@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { api } from "@/api/client";
 import LoadError from "@/components/LoadError.vue";
+import PersonAvatar from "@/components/PersonAvatar.vue";
 import StatusBadge from "@/components/StatusBadge.vue";
 import { Skeleton } from "@/components/ui/skeleton";
 import { formatDates } from "@/dates";
@@ -21,12 +22,13 @@ const { errorMessage, reload } = useLoad(async () => {
 <template>
   <LoadError v-if="errorMessage" :message="errorMessage" @retry="reload" />
   <Skeleton v-else-if="!vacations" class="h-12" />
-  <p v-else-if="vacations.length === 0" class="text-sm text-muted-foreground">Nobody else is away on these dates.</p>
-  <div v-else class="flex flex-col gap-2">
+  <p v-else-if="vacations.length === 0" class="text-muted-foreground">Nobody else is away on these dates.</p>
+  <div v-else>
     <p class="font-medium">Also away on these dates</p>
-    <ul class="flex flex-col gap-3">
-      <li v-for="vacation in vacations" :key="vacation.id" class="flex items-center justify-between gap-3 text-sm">
-        <div>
+    <ul class="mt-3 flex flex-col gap-3">
+      <li v-for="vacation in vacations" :key="vacation.id" class="flex items-center gap-3 text-sm">
+        <PersonAvatar :name="vacation.user.name" />
+        <div class="flex-1">
           <p>{{ vacation.user.name }}</p>
           <p class="text-muted-foreground">{{ formatDates(vacation) }}</p>
         </div>

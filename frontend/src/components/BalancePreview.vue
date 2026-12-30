@@ -28,11 +28,11 @@ const yearsOverAllowance = computed(() => preview.value!.years.filter(({ left })
   <div v-else class="flex flex-col gap-3">
     <div>
       <p class="font-medium">{{ countDays(preview.workingDays) }} of vacation, without weekends</p>
-      <p v-for="{ year, left } in preview.years" v-show="left >= 0" :key="year" class="text-sm text-muted-foreground">
+      <p v-for="{ year, left } in preview.years" v-show="left >= 0" :key="year" class="text-muted-foreground">
         Leaves you {{ countDays(left) }} in {{ year }}
       </p>
     </div>
-    <Alert v-for="{ year, left } in yearsOverAllowance" :key="year" class="border-pending-stripe bg-pending text-pending-foreground">
+    <Alert v-for="{ year, left } in yearsOverAllowance" :key="year" class="border-transparent bg-pending text-pending-foreground">
       <AlertDescription class="text-current">
         This is {{ countDays(-left) }} more than you have in {{ year }}. You can still send it, and your validator decides.
       </AlertDescription>

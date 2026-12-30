@@ -51,7 +51,8 @@ Tests use `vacation_app_test`. If Vitest "failed to find the runner", the folder
 - To load again when something changes, change the component's `:key` (the filters in `AllRequestsPage`, the dates in the form).
 - `DecisionButtons` approves and rejects. Its parent reloads on `@decided`.
 - Team calendar: `calendar.ts` picks the days, `TeamCalendar` loads and draws the weeks, `CalendarWeek` places the bars with CSS grid.
-- Write dates with `formatDate()` and `formatDates()` from `src/dates.ts`.
+- Write dates with `formatDate()` and `formatDates()` from `src/dates.ts`, and exact moments such as `createdAt` with `formatTime()`.
+- `NotificationBell` asks for news every minute, and marks everything as read when it opens.
 - A plain `<button>` inside a form submits it. Give it `type="button"`.
 - Show failures with `getErrorMessage(error)`. Light theme only.
 
@@ -74,7 +75,7 @@ Commands, in `frontend`: `npm run dev` (needs the backend running), `npm run bui
 - [x] 4. My requests and the request form (date picker)
 - [x] 5. Validator screen
 - [x] 6. Team calendar: month and week
-- [ ] 7. Bell, history timeline, `.ics` download
+- [x] 7. Bell, history timeline, `.ics` download
 - [ ] 8. Polish, screenshots, README
 
 ## Easy to forget at the end

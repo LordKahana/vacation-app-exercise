@@ -11,7 +11,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { endSession } from "@/session";
+import { logOut } from "@/session";
 import { store } from "@/store";
 
 const user = computed(() => store.state.auth.user!);
@@ -32,7 +32,7 @@ const user = computed(() => store.state.auth.user!);
       </DropdownMenuLabel>
       <DropdownMenuSeparator />
       <DropdownMenuGroup>
-        <DropdownMenuItem @select="endSession">
+        <DropdownMenuItem @select="logOut">
           <LogOutIcon />
           Log out
         </DropdownMenuItem>

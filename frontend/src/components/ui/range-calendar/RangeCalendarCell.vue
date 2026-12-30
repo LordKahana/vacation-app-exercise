@@ -15,7 +15,7 @@ const forwardedProps = useForwardProps(delegatedProps)
 <template>
   <RangeCalendarCell
     data-slot="range-calendar-cell"
-    :class="cn('relative p-0 text-center text-sm focus-within:relative focus-within:z-20 [&:has([data-selected]:not([data-outside-view]))]:bg-accent first:[&:has([data-selected])]:rounded-l-md last:[&:has([data-selected])]:rounded-r-md [&:has([data-selected][data-selection-end])]:rounded-r-md [&:has([data-selected][data-selection-start])]:rounded-l-md', props.class)"
+    :class="cn('relative p-0 text-center text-sm focus-within:relative focus-within:z-20 [&:has([data-selected]:not([data-outside-view]))]:bg-secondary [&:has([data-highlighted]:not([data-outside-view]))]:bg-secondary first:[&:has([data-selected])]:rounded-l-lg last:[&:has([data-selected])]:rounded-r-lg [&:has([data-selected][data-selection-end])]:rounded-r-lg [&:has([data-selected][data-selection-start])]:rounded-l-lg', props.class)"
     v-bind="forwardedProps"
   >
     <slot />

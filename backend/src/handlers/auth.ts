@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { logIn } from "../services/auth";
-import { readBody } from "./readBody";
+import { readBody } from "./readInput";
 import type { Handler } from "./types";
 
 const loginBody = z.object({

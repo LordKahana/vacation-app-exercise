@@ -54,12 +54,13 @@ test("missing and impossible dates are refused", async () => {
   expect((await createRequest({ startDate: "2099-02-30", endDate: "2099-03-02" })).status).toBe(400);
 });
 
-test("dates that overlap my own request are refused", async () => {
+test("dates that overlap my own request are refused, but the day after it is free", async () => {
   await createRequest({ startDate: inDays(1), endDate: inDays(5) });
   expect(await createRequest({ startDate: inDays(5), endDate: inDays(8) })).toEqual({
     status: 409,
     body: { error: "You already have a request that includes some of these dates" },
   });
+  expect((await createRequest({ startDate: inDays(6), endDate: inDays(8) })).status).toBe(200);
 });
 
 test("two people can be away on the same dates", async () => {

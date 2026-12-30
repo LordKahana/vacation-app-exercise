@@ -26,15 +26,12 @@ const cancel = (user = emma) => callApi("POST", `/requests/${requestId}/cancel`,
 
 const history = async () => (await getRequestDetails(requestId, emma)).events.map(({ action }) => action);
 
-test("the owner can edit a pending request", async () => {
-  const { status, body } = await edit({ ...MARCH, reason: "Ski trip" });
+test("the owner can edit a pending request, even to dates that overlap its old ones", async () => {
+  const changes = { startDate: "2090-01-03", endDate: "2090-01-08", reason: "Ski trip" };
+  const { status, body } = await edit(changes);
   expect(status).toBe(200);
-  expect(body).toMatchObject({ id: requestId, ...MARCH, reason: "Ski trip", status: "pending" });
+  expect(body).toMatchObject({ id: requestId, ...changes, status: "pending" });
   expect(await history()).toEqual(["created", "edited"]);
-});
-
-test("new dates may overlap the old dates of the same request", async () => {
-  expect((await edit({ startDate: "2090-01-03", endDate: "2090-01-08" })).status).toBe(200);
 });
 
 test("an edit follows the same date rules as a new request", async () => {

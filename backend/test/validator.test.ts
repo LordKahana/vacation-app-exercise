@@ -7,6 +7,8 @@ import { approveRequest, createRequest, getRequestDetails } from "../src/service
 import { callApi } from "./callApi";
 import { saveUser } from "./saveUser";
 
+const JANUARY = { startDate: "2090-01-01", endDate: "2090-01-05" };
+
 let emma: User;
 let liam: User;
 let sofia: User;
@@ -16,7 +18,7 @@ beforeEach(async () => {
   emma = await saveUser("Emma");
   liam = await saveUser("Liam");
   sofia = await saveUser("Sofia", "validator");
-  requestId = (await createRequest(emma.id, { startDate: "2090-01-01", endDate: "2090-01-05" })).id;
+  requestId = (await createRequest(emma.id, JANUARY)).id;
 });
 
 const get = (path: string, user = sofia) => callApi("GET", path, { token: createToken(user.id) });
@@ -24,19 +26,21 @@ const approve = (user = sofia) => callApi("POST", `/requests/${requestId}/approv
 const reject = (comment?: string, user = sofia) =>
   callApi("POST", `/requests/${requestId}/reject`, { body: { comment }, token: createToken(user.id) });
 
-test("a validator can approve a pending request", async () => {
+test("a validator can approve a pending request, which keeps its dates taken", async () => {
   const { status, body } = await approve();
   expect(status).toBe(200);
   expect(body.status).toBe("approved");
 
   const { events } = await getRequestDetails(requestId, sofia);
   expect(events).toMatchObject([{ action: "created" }, { action: "approved", actor: { name: "Sofia" } }]);
+  await expect(createRequest(emma.id, JANUARY)).rejects.toThrow("You already have a request");
 });
 
-test("a validator can reject a pending request with a comment", async () => {
+test("a validator can reject a pending request with a comment, which frees its dates", async () => {
   const { status, body } = await reject("Release week");
   expect(status).toBe(200);
   expect(body).toMatchObject({ status: "rejected", rejectionComment: "Release week" });
+  await createRequest(emma.id, JANUARY);
 });
 
 test("rejecting without a comment is refused", async () => {
@@ -67,7 +71,7 @@ test("approving and rejecting at the same moment: only one counts", async () => 
 });
 
 test("the list shows everyone's requests, and can be filtered by status and user", async () => {
-  const liams = await createRequest(liam.id, { startDate: "2090-01-01", endDate: "2090-01-05" });
+  const liams = await createRequest(liam.id, JANUARY);
   await approveRequest(liams.id, sofia.id);
 
   const names = async (path: string) => {

@@ -2,10 +2,11 @@
 import { QueryFailedError, type EntityManager } from "typeorm";
 import { ApiError } from "../ApiError";
 import { database } from "../database";
-import { today } from "../dates";
+import { addDays, today, withWorkingDays } from "../dates";
 import { RequestEvent } from "../entities/RequestEvent";
 import { User } from "../entities/User";
 import { VacationRequest, type RequestStatus } from "../entities/VacationRequest";
+import { notifyRequester, notifyValidators } from "./notifications";
 
 const PAGE_SIZE = 10;
 
@@ -14,8 +15,9 @@ type RequestFilters = { status?: RequestStatus; userId?: number; page: number };
 
 // --- Viewing ---
 
-export function listOwnRequests(userId: number) {
-  return database.getRepository(VacationRequest).find({ where: { userId }, order: { startDate: "DESC" } });
+export async function listOwnRequests(userId: number) {
+  const requests = await database.getRepository(VacationRequest).find({ where: { userId }, order: { startDate: "DESC" } });
+  return requests.map(withWorkingDays);
 }
 
 /** Returns one page of everyone's requests, newest first, and how many there are in total. */
@@ -27,7 +29,7 @@ export async function listRequests({ page, ...filters }: RequestFilters) {
     skip: (page - 1) * PAGE_SIZE,
     take: PAGE_SIZE,
   });
-  return { requests, total, pageSize: PAGE_SIZE };
+  return { requests: requests.map(withWorkingDays), total, pageSize: PAGE_SIZE };
 }
 
 /** Returns a request with its owner and its history. */
@@ -43,7 +45,7 @@ export async function getRequestDetails(id: number, viewer: User) {
     relations: { actor: true },
     order: { id: "ASC" },
   });
-  return { ...request, events };
+  return { ...withWorkingDays(request), events };
 }
 
 // --- Changing. Each change runs in a transaction: either everything in it is saved, or nothing is. ---
@@ -54,6 +56,7 @@ export async function createRequest(userId: number, details: RequestDetails) {
   return database.transaction(async (manager) => {
     const request = await saveDates(manager, { userId, ...details });
     await manager.save(RequestEvent, { requestId: request.id, actorId: userId, action: "created" });
+    await notifyValidators(manager, request);
     return request;
   });
 }
@@ -81,19 +84,12 @@ export async function cancelRequest(id: number, userId: number) {
 }
 
 export async function approveRequest(id: number, validatorId: number) {
-  return database.transaction(async (manager) => {
-    const request = await lockRequest(manager, id);
-    return closeRequest(manager, request, validatorId, { status: "approved" });
-  });
+  return decideRequest(id, validatorId, { status: "approved" });
 }
 
 export async function rejectRequest(id: number, validatorId: number, rejectionComment: string) {
   if (!rejectionComment) throw new ApiError(400, "Please explain why you are rejecting this request");
-
-  return database.transaction(async (manager) => {
-    const request = await lockRequest(manager, id);
-    return closeRequest(manager, request, validatorId, { status: "rejected", rejectionComment });
-  });
+  return decideRequest(id, validatorId, { status: "rejected", rejectionComment });
 }
 
 // --- The rules and steps shared by the functions above ---
@@ -102,6 +98,7 @@ function checkDates({ startDate, endDate }: RequestDetails) {
   // Dates written as YYYY-MM-DD sort correctly as plain text.
   if (startDate < today()) throw new ApiError(400, "A vacation can't start in the past");
   if (endDate < startDate) throw new ApiError(400, "The end date can't be before the start date");
+  if (endDate > addDays(startDate, 365)) throw new ApiError(400, "A vacation can't be longer than a year");
 }
 
 function checkOwner(request: VacationRequest, userId: number) {
@@ -120,6 +117,15 @@ async function lockRequest(manager: EntityManager, id: number) {
 }
 
 type Closing = { status: Exclude<RequestStatus, "pending">; rejectionComment?: string };
+
+async function decideRequest(id: number, validatorId: number, decision: Closing) {
+  return database.transaction(async (manager) => {
+    const request = await lockRequest(manager, id);
+    const decided = await closeRequest(manager, request, validatorId, decision);
+    await notifyRequester(manager, decided);
+    return decided;
+  });
+}
 
 /** Gives a pending request its final status and records who did it. */
 async function closeRequest(manager: EntityManager, request: VacationRequest, actorId: number, closing: Closing) {

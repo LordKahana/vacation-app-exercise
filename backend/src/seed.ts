@@ -38,13 +38,13 @@ async function seed() {
     { user: emma, startsIn: 30, days: 3, status: "pending", reason: "Long weekend" },
     { user: emma, startsIn: 50, days: 10, status: "rejected", rejectionComment: "This is our release week. Could you move it?" },
     { user: liam, startsIn: -2, days: 6, status: "approved", reason: "Beach holiday" },
-    { user: liam, startsIn: 8, days: 2, status: "pending", reason: "Moving house" },
+    { user: liam, startsIn: 8, days: 3, status: "pending", reason: "Moving house" },
     { user: liam, startsIn: 20, days: 4, status: "cancelled" },
     { user: noah, startsIn: 7, days: 8, status: "pending", reason: "Wedding abroad" },
-    { user: noah, startsIn: 35, days: 1, status: "approved" },
+    { user: noah, startsIn: 35, days: 3, status: "approved" },
     { user: olivia, startsIn: 0, days: 3, status: "approved", reason: "Rest" },
     { user: olivia, startsIn: 14, days: 5, status: "pending", reason: "Ski trip" },
-    { user: olivia, startsIn: 25, days: 2, status: "rejected", rejectionComment: "Two teammates are already off that week." },
+    { user: olivia, startsIn: 25, days: 3, status: "rejected", rejectionComment: "Two teammates are already off that week." },
   ];
   for (const request of requests) await saveRequest(request, sofia);
 

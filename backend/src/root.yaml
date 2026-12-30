@@ -12,3 +12,25 @@ paths:
       responses:
         '200':
           description: The API is running
+
+  /auth/login:
+    post:
+      x-handler: handlers/auth#postLogin
+      summary: Checks an email and password, and returns a login token
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [email, password]
+              properties:
+                email: { type: string, example: emma@demo.com }
+                password: { type: string, example: demo1234 }
+      responses:
+        '200':
+          description: The token and the user
+        '400':
+          description: The email or password is missing
+        '401':
+          description: Wrong email or password

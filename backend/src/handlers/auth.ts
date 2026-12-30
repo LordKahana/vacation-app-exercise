@@ -12,3 +12,5 @@ export const postLogin: Handler = async (request) => {
   const { email, password } = readBody(request, loginBody);
   return logIn(email, password);
 };
+
+export const getMe: Handler = async (_request, user) => user;

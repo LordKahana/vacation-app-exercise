@@ -27,6 +27,8 @@ The owner must explain this code and change it live in a 45-minute interview, an
 - Use PUT and POST, not PATCH: the framework's local server blocks PATCH from browsers.
 - Dates are `YYYY-MM-DD` text. "Today" comes from `today()` in `dates.ts`.
 - PostgreSQL blocks overlaps through a constraint in `VacationRequest.ts`; the service turns its error into a 409. Only pending and approved requests block dates.
+- The overlap warning uses `GET /calendar` for the chosen dates, minus the requester. It has no route of its own.
+- Working days come from `countWorkingDays()` in `dates.ts`; the weekend is `WEEKEND_DAYS` in `.env`.
 - Cancelled is our own fourth status. Who decided and when is stored only in `request_events`.
 - Changed an entity? Run `npm run db:generate -- src/migrations/Name` and add the new class to `database.ts`.
 - Column types must be written out (`{ type: "int" }`), because esbuild doesn't pass types to TypeORM.
@@ -46,7 +48,7 @@ Tests use `vacation_app_test`. If Vitest "failed to find the runner", the folder
 
 - [x] Backend base, database, login, creating and viewing requests
 - [x] 1. Remaining rules: edit, cancel, validator's list (filter by status and user, pages), approve, reject
-- [ ] 2. Calendar endpoint (by date range), balance, overlaps, notifications
+- [x] 2. Calendar endpoint (by date range), balance, overlaps, notifications
 - [ ] 3. Frontend base, look and login
 - [ ] 4. My requests and the request form (date picker)
 - [ ] 5. Validator screen
@@ -60,5 +62,5 @@ Tests use `vacation_app_test`. If Vitest "failed to find the runner", the folder
 - **Screenshots** of every screen and state, for both roles, in `/screenshots` and in a README gallery.
 - **README:** setup, run, migrations, seed, tests, the five features (what, why, how to try), technical decisions, known limitations, how AI was used.
 - **AI example for the README:** the first `index.ts` followed the framework's template and was hard to read. The owner pushed back, and it became two small functions.
-- **Known limitations so far:** token kept in localStorage, public holidays not counted, validators can't request vacations, `npm audit` warnings come from the framework's own dependencies.
+- **Known limitations so far:** token kept in localStorage, public holidays not counted, validators can't request vacations, a validator can approve dates edited after their screen loaded, `npm audit` warnings come from the framework's own dependencies.
 - Email the company at the start and the end, and share repository access.

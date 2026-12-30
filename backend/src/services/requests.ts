@@ -10,7 +10,8 @@ import { notifyRequester, notifyValidators } from "./notifications";
 
 const PAGE_SIZE = 10;
 
-type RequestDetails = { startDate: string; endDate: string; reason?: string };
+export type VacationDates = { startDate: string; endDate: string };
+type RequestDetails = VacationDates & { reason?: string };
 type RequestFilters = { status?: RequestStatus; userId?: number; page: number };
 
 // --- Viewing ---
@@ -94,7 +95,7 @@ export async function rejectRequest(id: number, validatorId: number, rejectionCo
 
 // --- The rules and steps shared by the functions above ---
 
-function checkDates({ startDate, endDate }: RequestDetails) {
+export function checkDates({ startDate, endDate }: VacationDates) {
   // Dates written as YYYY-MM-DD sort correctly as plain text.
   if (startDate < today()) throw new ApiError(400, "A vacation can't start in the past");
   if (endDate < startDate) throw new ApiError(400, "The end date can't be before the start date");

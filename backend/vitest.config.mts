@@ -4,7 +4,7 @@ export default defineConfig({
   test: {
     setupFiles: "test/setup.ts",
     // Every test empties the tables, so never point this at the real database.
-    env: { DB_NAME: "vacation_app_test" },
+    env: { DB_NAME: "vacation_app_test", JWT_SECRET: "only-for-tests" },
     // The test files share one database, so they run one after the other.
     fileParallelism: false,
   },

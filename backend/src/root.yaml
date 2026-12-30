@@ -225,6 +225,22 @@ paths:
         '403':
           description: Not a requester
 
+  /balance/preview:
+    get:
+      x-handler: handlers/balance#getBalancePreview
+      summary: Shows what new dates would cost and leave, before sending the request (requesters only)
+      parameters:
+        - { in: query, name: startDate, required: true, schema: { type: string, example: '2027-06-07' } }
+        - { in: query, name: endDate, required: true, schema: { type: string, example: '2027-06-11' } }
+        - { in: query, name: editedRequestId, schema: { type: integer }, description: The request these dates would replace }
+      responses:
+        '200':
+          description: The working days, and the days left in each year the dates touch
+        '400':
+          description: The dates are missing or break a rule
+        '403':
+          description: Not a requester
+
   /notifications:
     get:
       x-handler: handlers/notifications#getNotifications

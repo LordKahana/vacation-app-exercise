@@ -1,0 +1,64 @@
+# Vacation Management App
+
+Take-home assignment. Requesters ask for vacations, validators approve or reject them, everyone sees a team calendar.
+Full requirements: `project_requirements.md`. Read it before starting a new step.
+
+The owner must explain this code and change it live in a 45-minute interview, and is new to Vue. Keep code minimal and explain new ideas simply.
+
+## How we work
+
+- One roadmap step at a time: build, test, explain, then wait for the go-ahead. Tick the step below when it's done.
+- The owner reviews and commits. Suggest a commit message; never commit or push.
+
+## Hard constraints
+
+- Backend: Node.js with the `commoneventframework` npm package (CEF), TypeORM, PostgreSQL. Frontend: Vue 3, Vue Router, **Vuex** (not Pinia), Axios, shadcn-vue, Tailwind.
+- No Express, no Docker, no Command pattern.
+- `/backend` and `/frontend` each have their own `package.json` and run on their own.
+- Business rules are enforced in the backend, each with a test for the allowed and the refused case.
+
+## Backend
+
+`src/root.yaml` (route) -> `src/index.ts` (token check, errors) -> `src/handlers/` (input, role) -> `src/services/` (rules) -> `src/entities/` (tables)
+
+- New route: add it to `root.yaml`, then write the handler it names. Fixed paths go above `/:id` paths, because the first match wins.
+- Every route needs a token unless it's in `PUBLIC_PATHS` in `index.ts`.
+- To refuse a request, throw `ApiError(status, message)`: 400 input, 401 login, 403 role or owner, 404 missing, 409 overlap or no longer pending.
+- Use PUT and POST, not PATCH: the framework's local server blocks PATCH from browsers.
+- Dates are `YYYY-MM-DD` text. "Today" comes from `today()` in `dates.ts`.
+- PostgreSQL blocks overlaps through a constraint in `VacationRequest.ts`; the service turns its error into a 409. Only pending and approved requests block dates.
+- Cancelled is our own fourth status. Who decided and when is stored only in `request_events`.
+- Changed an entity? Run `npm run db:generate -- src/migrations/Name` and add the new class to `database.ts`.
+- Column types must be written out (`{ type: "int" }`), because esbuild doesn't pass types to TypeORM.
+
+Commands, in `backend`: `npm run dev`, `npm test`, `npm run typecheck`, `npm run build`, `npm run db:migrate`, `npm run db:seed` (deletes all data first).
+Tests use `vacation_app_test`. If Vitest "failed to find the runner", the folder was opened as `c:` instead of `C:`.
+
+## Five extra features
+
+1. Vacation balance: working days used, pending and left this year. Warns, never blocks.
+2. Team overlap warning: who else is off, while choosing dates and before approving.
+3. In-app notifications: a bell for new requests and decisions.
+4. Request history: a timeline on the details screen.
+5. Add to my calendar: an approved vacation as an `.ics` file.
+
+## Roadmap
+
+- [x] Backend base, database, login, creating and viewing requests
+- [ ] 1. Remaining rules: edit, cancel, validator's list (filter by status and user, pages), approve, reject
+- [ ] 2. Calendar endpoint (by date range), balance, overlaps, notifications
+- [ ] 3. Frontend base, look and login
+- [ ] 4. My requests and the request form (date picker)
+- [ ] 5. Validator screen
+- [ ] 6. Team calendar: month and week
+- [ ] 7. Bell, history timeline, `.ics` download
+- [ ] 8. Polish, screenshots, README
+
+## Easy to forget at the end
+
+- **Look and feel is high priority:** consistent, responsive, with loading, empty, error and success states.
+- **Screenshots** of every screen and state, for both roles, in `/screenshots` and in a README gallery.
+- **README:** setup, run, migrations, seed, tests, the five features (what, why, how to try), technical decisions, known limitations, how AI was used.
+- **AI example for the README:** the first `index.ts` followed the framework's template and was hard to read. The owner pushed back, and it became two small functions.
+- **Known limitations so far:** token kept in localStorage, public holidays not counted, validators can't request vacations, `npm audit` warnings come from the framework's own dependencies.
+- Email the company at the start and the end, and share repository access.

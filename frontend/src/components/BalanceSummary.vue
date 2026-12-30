@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ChevronLeftIcon, ChevronRightIcon } from "@lucide/vue";
 import { computed, ref } from "vue";
 import { api } from "@/api/client";
 import LoadError from "@/components/LoadError.vue";
@@ -9,7 +8,9 @@ import { countDays } from "@/dates";
 import type { Balance } from "@/types";
 import { useLoad } from "@/useLoad";
 
-const year = ref(new Date().getFullYear());
+const thisYear = new Date().getFullYear();
+const year = ref(thisYear);
+const otherYear = computed(() => (year.value === thisYear ? thisYear + 1 : thisYear));
 const balance = ref<Balance>();
 
 const { isLoading, errorMessage, reload } = useLoad(async () => {
@@ -17,8 +18,8 @@ const { isLoading, errorMessage, reload } = useLoad(async () => {
   balance.value = data;
 });
 
-function changeYear(step: number) {
-  year.value += step;
+function switchYear() {
+  year.value = otherYear.value;
   reload();
 }
 
@@ -37,14 +38,7 @@ const squares = computed(() => {
   <section class="rounded-xl border bg-card p-5" aria-label="Vacation balance">
     <div class="flex items-center justify-between">
       <h2 class="font-semibold">Balance for {{ year }}</h2>
-      <div class="flex gap-1">
-        <Button variant="ghost" size="icon" aria-label="Previous year" :disabled="isLoading" @click="changeYear(-1)">
-          <ChevronLeftIcon />
-        </Button>
-        <Button variant="ghost" size="icon" aria-label="Next year" :disabled="isLoading" @click="changeYear(1)">
-          <ChevronRightIcon />
-        </Button>
-      </div>
+      <Button variant="outline" size="sm" :disabled="isLoading" @click="switchYear">Show {{ otherYear }}</Button>
     </div>
 
     <LoadError v-if="errorMessage" class="mt-3" :message="errorMessage" @retry="reload" />

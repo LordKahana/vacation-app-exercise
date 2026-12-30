@@ -28,7 +28,7 @@ async function approve() {
 </script>
 
 <template>
-  <div class="flex gap-3">
+  <div class="flex gap-2">
     <Button :disabled="isApproving" @click="approve">
       <Spinner v-if="isApproving" data-icon="inline-start" />
       Approve

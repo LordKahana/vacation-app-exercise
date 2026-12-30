@@ -45,7 +45,7 @@ async function reject() {
 <template>
   <Dialog v-model:open="isOpen">
     <DialogTrigger as-child>
-      <Button variant="destructive">Reject</Button>
+      <Button variant="outline">Reject</Button>
     </DialogTrigger>
     <DialogContent>
       <form class="contents" @submit.prevent="reject">

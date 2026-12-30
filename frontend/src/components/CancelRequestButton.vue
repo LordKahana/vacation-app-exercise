@@ -30,7 +30,7 @@ async function cancelRequest() {
 <template>
   <AlertDialog>
     <AlertDialogTrigger as-child>
-      <Button variant="destructive">Cancel request</Button>
+      <Button variant="ghost">Cancel request</Button>
     </AlertDialogTrigger>
     <AlertDialogContent>
       <AlertDialogHeader>

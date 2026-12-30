@@ -22,3 +22,8 @@ export function formatDates({ startDate, endDate }: VacationDates) {
 export function countDays(count: number) {
   return count === 1 ? "1 day" : `${count} days`;
 }
+
+/** For example "January 2027". */
+export function formatMonth(date: string) {
+  return new Date(date).toLocaleDateString("en", { month: "long", year: "numeric", timeZone: "UTC" });
+}

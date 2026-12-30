@@ -25,7 +25,20 @@ export type VacationRequest = VacationDates & {
   workingDays: number;
 };
 
-export type RequestDetails = VacationRequest & { user: User };
+export type RequestAction = "created" | "edited" | "approved" | "rejected" | "cancelled";
+
+/** One line in a request's history. Unlike vacation dates, createdAt is an exact moment. */
+export type RequestEvent = { id: number; action: RequestAction; actor: User; createdAt: string };
+
+export type RequestDetails = VacationRequest & { user: User; events: RequestEvent[] };
+
+export type Notification = {
+  id: number;
+  message: string;
+  readAt: string | null;
+  createdAt: string;
+  request: VacationDates & { id: number };
+};
 
 /** A vacation as the whole team sees it, without the reason. */
 export type TeamVacation = VacationDates & {

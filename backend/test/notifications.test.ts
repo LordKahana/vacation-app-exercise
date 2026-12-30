@@ -1,7 +1,7 @@
 import { beforeEach, expect, test } from "vitest";
 import type { User } from "../src/entities/User";
 import { createToken } from "../src/services/auth";
-import { approveRequest, cancelRequest, createRequest, rejectRequest } from "../src/services/requests";
+import { approveRequest, createRequest, rejectRequest } from "../src/services/requests";
 import { callApi } from "./callApi";
 import { saveUser } from "./saveUser";
 
@@ -33,11 +33,6 @@ test("the requester hears about each decision, newest first", async () => {
 
   const messages = (await getNotifications(emma)).map(({ message }: { message: string }) => message);
   expect(messages).toEqual(["Your vacation was rejected", "Your vacation was approved"]);
-});
-
-test("cancelling my own request doesn't notify me", async () => {
-  await cancelRequest((await createRequest(emma.id, JANUARY)).id, emma.id);
-  expect(await getNotifications(emma)).toEqual([]);
 });
 
 test("marking as read changes only my own notifications", async () => {

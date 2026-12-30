@@ -1,18 +1,17 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { api } from "@/api/client";
-import LoadError from "@/components/LoadError.vue";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Skeleton } from "@/components/ui/skeleton";
 import { countDays } from "@/dates";
-import type { BalancePreview } from "@/types";
+import type { VacationCost } from "@/types";
 import { useLoad } from "@/useLoad";
 
 const props = defineProps<{ startDate: string; endDate: string; editedRequestId?: number }>();
 
-const preview = ref<BalancePreview>();
+const preview = ref<VacationCost>();
 
-const { errorMessage, reload } = useLoad(async () => {
+const { errorMessage } = useLoad(async () => {
   const { data } = await api.get("/balance/preview", { params: props });
   preview.value = data;
 });
@@ -21,7 +20,10 @@ const yearsOverAllowance = computed(() => preview.value!.years.filter(({ left })
 </script>
 
 <template>
-  <LoadError v-if="errorMessage" :message="errorMessage" @retry="reload" />
+  <!-- No "Try again" here: picking other dates loads it again, and these dates may simply break a rule. -->
+  <Alert v-if="errorMessage" variant="destructive">
+    <AlertDescription>{{ errorMessage }}</AlertDescription>
+  </Alert>
   <Skeleton v-else-if="!preview" class="h-12" />
   <div v-else class="flex flex-col gap-3">
     <div>

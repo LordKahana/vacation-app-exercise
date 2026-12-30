@@ -17,47 +17,48 @@ const { errorMessage, reload } = useLoad(async () => {
   requesters.value = data;
 });
 
-function setFilter(name: "status" | "userId", value: unknown) {
+const statuses = ["pending", "approved", "rejected", "cancelled", "all"];
+
+function withFilter(name: "status" | "userId", value: unknown) {
   // Page 2 of the old results means nothing in the new ones.
-  router.push({ query: { ...route.query, [name]: String(value), page: undefined } });
+  return { query: { ...route.query, [name]: String(value), page: undefined } };
 }
 </script>
 
 <template>
-  <div class="flex flex-wrap items-center justify-between gap-4">
-    <h1 class="text-2xl font-semibold tracking-tight">Requests</h1>
+  <h1>Requests</h1>
 
-    <div class="flex flex-wrap gap-3">
-      <Select :model-value="route.query.status ?? 'pending'" @update:model-value="setFilter('status', $event)">
-        <SelectTrigger aria-label="Status" class="w-36"><SelectValue /></SelectTrigger>
-        <SelectContent position="popper">
-          <SelectGroup>
-            <SelectItem value="all">Any status</SelectItem>
-            <SelectItem value="pending">Pending</SelectItem>
-            <SelectItem value="approved">Approved</SelectItem>
-            <SelectItem value="rejected">Rejected</SelectItem>
-            <SelectItem value="cancelled">Cancelled</SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
+  <div class="mt-8 flex flex-col-reverse justify-between gap-4 border-b sm:flex-row sm:items-center">
+    <nav aria-label="Status" class="-mb-px flex gap-6 overflow-x-auto">
+      <RouterLink
+        v-for="status in statuses"
+        :key="status"
+        :to="withFilter('status', status)"
+        class="border-b-2 py-3 text-sm capitalize transition-colors hover:text-foreground"
+        :class="
+          status === (route.query.status ?? 'pending')
+            ? 'border-primary font-medium'
+            : 'border-transparent text-muted-foreground hover:border-input'
+        "
+      >
+        {{ status }}
+      </RouterLink>
+    </nav>
 
-      <Select :model-value="route.query.userId ?? 'all'" @update:model-value="setFilter('userId', $event)">
-        <SelectTrigger aria-label="Employee" class="w-40"><SelectValue /></SelectTrigger>
-        <SelectContent position="popper">
-          <SelectGroup>
-            <SelectItem value="all">Everyone</SelectItem>
-            <SelectItem v-for="requester in requesters" :key="requester.id" :value="String(requester.id)">
-              {{ requester.name }}
-            </SelectItem>
-          </SelectGroup>
-        </SelectContent>
-      </Select>
-    </div>
+    <Select :model-value="route.query.userId ?? 'all'" @update:model-value="router.push(withFilter('userId', $event))">
+      <SelectTrigger aria-label="Employee" class="w-44 sm:mb-2"><SelectValue /></SelectTrigger>
+      <SelectContent position="popper">
+        <SelectGroup>
+          <SelectItem value="all">Everyone</SelectItem>
+          <SelectItem v-for="requester in requesters" :key="requester.id" :value="String(requester.id)">
+            {{ requester.name }}
+          </SelectItem>
+        </SelectGroup>
+      </SelectContent>
+    </Select>
   </div>
 
   <LoadError v-if="errorMessage" class="mt-6" :message="errorMessage" @retry="reload" />
   <!-- The key changes with the filters and the page, so the list starts again and loads the new results. -->
-  <div v-else class="mt-6">
-    <TeamRequests :key="route.fullPath" />
-  </div>
+  <TeamRequests v-else :key="route.fullPath" />
 </template>

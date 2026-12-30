@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import AppLogo from "@/components/AppLogo.vue";
+import NotificationBell from "@/components/NotificationBell.vue";
 import UserMenu from "@/components/UserMenu.vue";
 import { store } from "@/store";
 
@@ -28,7 +29,10 @@ const links = computed(() => [
           {{ link.label }}
         </RouterLink>
       </nav>
-      <div class="ml-auto"><UserMenu /></div>
+      <div class="ml-auto flex items-center gap-1">
+        <NotificationBell />
+        <UserMenu />
+      </div>
     </div>
   </header>
 

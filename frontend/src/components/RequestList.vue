@@ -21,7 +21,7 @@ defineProps<{ requests: (VacationRequest & { user?: User })[] }>();
           <PersonAvatar :name="request.user.name" />
           {{ request.user.name }}
         </p>
-        <p class="col-start-1 tabular-nums sm:w-48" :class="{ 'font-medium': !request.user }">{{ formatDates(request) }}</p>
+        <p class="col-start-1 tabular-nums sm:w-52" :class="{ 'font-medium': !request.user }">{{ formatDates(request) }}</p>
         <p class="col-start-1 min-w-0 truncate text-muted-foreground sm:flex-1">{{ request.reason }}</p>
         <p class="col-start-2 row-start-2 text-right text-muted-foreground tabular-nums">{{ countDays(request.workingDays) }}</p>
         <StatusBadge :status="request.status" class="col-start-2 row-start-1 sm:w-22" />
